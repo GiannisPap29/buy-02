@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Parent of every module and aggregator of the build (ADR-002) -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.ecommerce</groupId>
+    <artifactId>ecommerce-platform</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <name>E-Commerce Platform</name>
+    <description>
+        E-commerce platform built with Spring Boot microservices and Angular.
+    </description>
+
+    <!-- Only modules that exist -->
+    <modules>
+        <module>discovery</module>
+        <module>gateway</module>
+        <module>user-service</module>
+        <module>product-service</module>
+        <module>media-service</module>
+    </modules>
+
+    <!-- All versions are defined here, once. Modules declare dependencies without versions. -->
+    <properties>
+        <java.version>21</java.version>
+        <spring-cloud.version>2025.0.3</spring-cloud.version>
+        <jjwt.version>0.12.6</jjwt.version>
+        <!-- S3 API client, used by media-service for Cloudflare R2 (ADR-005) -->
+        <aws-sdk.version>2.55.5</aws-sdk.version>
+
+        <!-- safe-zone: code coverage and SonarQube analysis (ADR-020) -->
+        <jacoco.version>0.8.16</jacoco.version>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
+        <!-- One SonarQube project for every backend module. The server URL and the token come from the environment
+             (SONAR_HOST_URL, SONAR_TOKEN), never from this file. -->
+        <sonar.projectKey>safe-zone-backend</sonar.projectKey>
+        <sonar.projectName>safe-zone-backend</sonar.projectName>
+        <!-- Each module's JaCoCo XML report (written by the "report" execution below) -->
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <!-- Reviewed exception (docs/SAFE-ZONE.md § 16): java:S4502 "CSRF protection disabled" in the services'
+             SecurityConfig only. The APIs are stateless and authenticate with a JWT in the Authorization header,
+             never with cookies, so cross-site requests carry no credentials. Any other file still reports it. -->
+        <sonar.issue.ignore.multicriteria>csrf</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria.csrf.ruleKey>java:S4502</sonar.issue.ignore.multicriteria.csrf.ruleKey>
+        <sonar.issue.ignore.multicriteria.csrf.resourceKey>**/config/SecurityConfig.java</sonar.issue.ignore.multicriteria.csrf.resourceKey>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws-sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- SonarQube analysis: ./mvnw sonar:sonar (safe-zone, ADR-020) -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-maven-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <!-- Code coverage for SonarQube (safe-zone, ADR-020). The agent records every test run into
+                 target/jacoco.exec and appends, so the unit tests (package) and the integration tests (a later
+                 "test" run without "clean") end up in one report: target/site/jacoco/jacoco.xml -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <formats>
+                                <format>XML</format>
+                                <format>HTML</format>
+                            </formats>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
