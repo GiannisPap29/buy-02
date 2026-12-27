@@ -30,6 +30,7 @@ Decisions are made one at a time and recorded here.
 | [021](#adr-021--code-review-and-approval) | Code review and approval | Accepted |
 | [022](#adr-022--notifications-and-ide-bonus) | Notifications and IDE (bonus) | Proposed |
 | [023](#adr-023--error-format) | Error format | Accepted |
+| [024](#adr-024--product-search) | Product search | Accepted, not built yet |
 
 ---
 
@@ -635,3 +636,20 @@ SonarQube, recommended in `.vscode/extensions.json`; tokens stay in each develop
 `CONFLICT`, …); a service may use a more specific code when the client must tell two cases apart. `details` maps invalid
 fields to messages and is `{}` when empty. The gateway never shows an exception's own text, because it names internal
 services.
+
+---
+
+## ADR-024 — Product search
+
+**Status: Accepted (2026-12-27), not built yet** (phase 2 in [ROADMAP.md](ROADMAP.md#phase-2--search)).
+
+**Context.** `GET /api/products` returns every product at once. The brief asks for keyword search, filters, sorting and
+pagination with efficient queries.
+
+**Decision.** The same endpoint returns one page, `{ items, page, size, total }`, with the optional filters `q`,
+`category`, `minPrice`, `maxPrice` and `userId`, sorted by newest, price ascending or price descending. It stays public
+and in product-service.
+
+**Consequence.** The response is no longer an array, so the frontend and Postman change in the same step.
+
+**Rejected.** Elasticsearch: optional in the brief, and one more server to run for a small catalogue.
