@@ -1,8 +1,8 @@
 ---
 version: alpha
-name: buy-01-market
+name: buy-02-market
 description: |
-  The design system of "Market", the buy-01 storefront. A light, airy catalogue (off-white canvas, white cards)
+  The design system of "Market", the buy-02 storefront. A light, airy catalogue (off-white canvas, white cards)
   with one saturated cobalt-violet brand colour, pill-shaped buttons and tight display headlines. Inspired by
   fintech marketing sites (high contrast, generous whitespace, one brand stamp), adapted to a marketplace:
   product cards, seller forms and a dark band reserved for focused moments (hero, sign-in and sign-up).

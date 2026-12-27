@@ -1,4 +1,4 @@
-# safe-zone — SonarQube Community Build + PostgreSQL (ADR-018).
+# SonarQube Community Build + PostgreSQL (ADR-018).
 #
 # Start:  ./sonarqube/setup.sh        (creates the secrets, starts this stack, configures SonarQube)
 # Later:  docker compose -f sonarqube/docker-compose.yml up -d --wait
@@ -6,12 +6,12 @@
 #
 # Secrets are files in sonarqube/secrets/ (git-ignored), mounted in /run/secrets; none is in this file or in an
 # environment variable of the containers.
-name: safe-zone-sonarqube
+name: buy-02-sonarqube
 
 services:
   sonarqube:
     image: sonarqube:26.11.0.134175-community
-    container_name: safe-zone-sonarqube
+    container_name: buy-02-sonarqube
     restart: unless-stopped
     depends_on:
       db:
@@ -57,7 +57,7 @@ services:
 
   db:
     image: postgres:18.7-alpine
-    container_name: safe-zone-sonarqube-db
+    container_name: buy-02-sonarqube-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: sonar
@@ -88,6 +88,6 @@ volumes:
   sonarqube_db:
 
 networks:
-  # Fixed name: Jenkins joins it in phase 3 (scanner -> http://sonarqube:9000, webhook -> Jenkins)
+  # Fixed name: the Jenkins agents join it (scanner -> http://sonarqube:9000)
   sonarqube:
-    name: safe-zone-sonarqube
+    name: buy-02-sonarqube

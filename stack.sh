@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# buy-01 — one entry point for every Docker stack of the project, in the order they depend on each other:
+# buy-02 — one entry point for every Docker stack of the project, in the order they depend on each other:
 #
-#   1. sonarqube/      safe-zone-sonarqube      http://localhost:9000  code analysis (the Jenkins agents join its network
+#   1. sonarqube/      buy-02-sonarqube         http://localhost:9000  code analysis (the Jenkins agents join its network
 #                                                                      and Jenkins reads its tokens)
-#   2. jenkins/        buy01-jenkins            http://localhost:8090  CI/CD (the runner joins its network)
-#   3. github-runner/  safe-zone-github-runner  (no port)              GitHub Actions -> Jenkins, check "jenkins"
-#   4. the app         buy01-production         https://localhost      deployed by Jenkins from main (docker-compose.yml)
+#   2. jenkins/        buy-02-jenkins           http://localhost:8090  CI/CD (the runner joins its network)
+#   3. github-runner/  buy-02-github-runner     (no port)              GitHub Actions -> Jenkins, check "jenkins"
+#   4. the app         buy-02-production        https://localhost      deployed by Jenkins from main (docker-compose.yml)
 #
 # Each folder keeps its own Compose project, secrets and volumes; this script only runs them in the right order.
 # The app is not started from here on a fresh machine: Jenkins builds main within ~2 minutes of starting and deploys
@@ -21,7 +21,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-APP_PROJECT=buy01-production   # COMPOSE_PROJECT_NAME of Jenkins' Deploy stage (Jenkinsfile)
+APP_PROJECT=buy-02-production   # COMPOSE_PROJECT_NAME of Jenkins' Deploy stage (Jenkinsfile)
 
 info() { printf '\n== %s\n' "$*"; }
 fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -38,7 +38,7 @@ check_tools() {
   gh auth status > /dev/null 2>&1 || fail "the GitHub CLI is not signed in: gh auth login (admin rights on the repository)"
 }
 
-# The application's .env: Jenkins hands it to the deployment (credential buy01-env), so it must be filled in
+# The application's .env: Jenkins hands it to the deployment (credential buy-02-env), so it must be filled in
 # before Jenkins starts. Only checks that each value is set; never prints one.
 check_app_env() {
   [ -e .env ] || fail ".env is missing: cp .env.example .env and fill it in (README: Set up from a fresh clone, step 2)"
@@ -71,7 +71,7 @@ app_start() {
   local ids
   ids=$(app_containers)
   if [ -z "$ids" ]; then
-    echo "not deployed yet: Jenkins deploys it from main (job buy01 » main, within ~2 minutes of starting)"
+    echo "not deployed yet: Jenkins deploys it from main (job buy-02 » main, within ~2 minutes of starting)"
     return
   fi
   # shellcheck disable=SC2086
@@ -89,8 +89,8 @@ cmd_setup() {
   if ! docker ps -q --filter "label=com.docker.compose.project=$APP_PROJECT" | grep -q .; then
     check_port_free 443 "the app"
   fi
-  docker ps -q --filter label=com.docker.compose.project=safe-zone-sonarqube | grep -q . || check_port_free 9000 SonarQube
-  docker ps -q --filter label=com.docker.compose.project=buy01-jenkins | grep -q . || check_port_free 8090 Jenkins
+  docker ps -q --filter label=com.docker.compose.project=buy-02-sonarqube | grep -q . || check_port_free 9000 SonarQube
+  docker ps -q --filter label=com.docker.compose.project=buy-02-jenkins | grep -q . || check_port_free 8090 Jenkins
 
   # The files the team fills in by hand are created first, so a fresh clone stops only once and lists them all.
   # jenkins/setup.sh only creates files (jenkins/.env, jenkins/secrets/), it starts nothing.
@@ -152,7 +152,7 @@ cmd_stop() {
 cmd_status() {
   info "Containers"
   local project
-  for project in safe-zone-sonarqube buy01-jenkins safe-zone-github-runner "$APP_PROJECT"; do
+  for project in buy-02-sonarqube buy-02-jenkins buy-02-github-runner "$APP_PROJECT"; do
     printf '%s\n' "-- $project"
     docker ps -a --filter "label=com.docker.compose.project=$project" --format '   {{.Names}}\t{{.Status}}' \
       | sort | grep . || echo "   (no containers)"
@@ -163,7 +163,7 @@ URLs (this machine only, except the app on port 443)
   App        https://localhost          self-signed certificate; API under /api
   SonarQube  http://localhost:9000      users: sonarqube/.env, passwords: sonarqube/secrets/
   Jenkins    http://localhost:8090      users: jenkins/.env, passwords: jenkins/secrets/
-  Runner     GitHub → Settings → Actions → Runners (safe-zone-local)
+  Runner     GitHub → Settings → Actions → Runners (buy-02-local)
 EOF
 }
 

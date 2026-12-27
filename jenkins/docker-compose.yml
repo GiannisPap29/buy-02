@@ -1,4 +1,4 @@
-# mr-jenk — Jenkins controller + 2 build agents (ADR-012). Separate from the application's docker-compose.yml.
+# Jenkins controller + 2 build agents (ADR-012). Separate from the application's docker-compose.yml.
 #
 #   ./jenkins/setup.sh                                     # once: creates jenkins/.env and jenkins/secrets/
 #   docker compose -f jenkins/docker-compose.yml up -d --build
@@ -7,13 +7,13 @@
 # Secrets are mounted as files in /run/secrets (never as environment variables) and read by casc.yaml.
 # docker compose stops with an error when a secret file is missing.
 
-name: buy01-jenkins
+name: buy-02-jenkins
 
 services:
   jenkins:
     build: ./controller
-    image: buy01-jenkins-controller:2.580.2
-    container_name: buy01-jenkins
+    image: buy-02-jenkins-controller:2.580.2
+    container_name: buy-02-jenkins
     restart: unless-stopped
     ports:
       # Only on this machine (ADR-012): not reachable from the network
@@ -30,7 +30,7 @@ services:
       - github_actions_password
       - agent_ssh_key
       - discord_webhook
-      - buy01_env
+      - app_env
       - sonar_token_backend
       - sonar_token_frontend
       - sonar_token_ci
@@ -52,8 +52,8 @@ services:
       context: ./agent-backend
       args:
         DOCKER_GID: ${DOCKER_GID:?set DOCKER_GID in jenkins/.env (getent group docker)}
-    image: buy01-jenkins-agent-backend:9.2.0
-    container_name: buy01-jenkins-agent-backend
+    image: buy-02-jenkins-agent-backend:9.2.0
+    container_name: buy-02-jenkins-agent-backend
     restart: unless-stopped
     environment:
       # Public key only: lets the controller log in with the matching private key
@@ -67,14 +67,14 @@ services:
       - agent_backend_ssh:/etc/ssh
     networks:
       - default
-      # Reaches SonarQube at http://sonarqube:9000 (safe-zone)
+      # Reaches SonarQube at http://sonarqube:9000
       - sonarqube
 
   # Angular tests and build (Node 24.15.0)
   agent-frontend:
     build: ./agent-frontend
-    image: buy01-jenkins-agent-frontend:9.2.0
-    container_name: buy01-jenkins-agent-frontend
+    image: buy-02-jenkins-agent-frontend:9.2.0
+    container_name: buy-02-jenkins-agent-frontend
     restart: unless-stopped
     environment:
       JENKINS_AGENT_SSH_PUBKEY: ${JENKINS_AGENT_SSH_PUBKEY:?run jenkins/setup.sh}
@@ -85,7 +85,7 @@ services:
       - agent_frontend_ssh:/etc/ssh
     networks:
       - default
-      # Reaches SonarQube at http://sonarqube:9000 (safe-zone)
+      # Reaches SonarQube at http://sonarqube:9000
       - sonarqube
 
 secrets:
@@ -97,7 +97,7 @@ secrets:
     file: ./secrets/developer_password
   viewer_password:
     file: ./secrets/viewer_password
-  # Technical account of the GitHub Actions runner (safe-zone)
+  # Technical account of the GitHub Actions runner
   github_actions_password:
     file: ./secrets/github_actions_password
   agent_ssh_key:
@@ -105,13 +105,13 @@ secrets:
   discord_webhook:
     file: ./secrets/discord_webhook
   # The application's .env at the repo root (same file docker compose uses for the app)
-  buy01_env:
+  app_env:
     file: ../.env
-  # SonarQube tokens, created by sonarqube/setup.sh (safe-zone, ADR-020): run it before starting Jenkins
+  # SonarQube tokens, created by sonarqube/setup.sh (ADR-020): run it before starting Jenkins
   sonar_token_backend:
-    file: ../sonarqube/secrets/token_safe-zone-backend
+    file: ../sonarqube/secrets/token_buy-02-backend
   sonar_token_frontend:
-    file: ../sonarqube/secrets/token_safe-zone-frontend
+    file: ../sonarqube/secrets/token_buy-02-frontend
   sonar_token_ci:
     file: ../sonarqube/secrets/token_jenkins_ci
 
@@ -128,5 +128,5 @@ networks:
   default:
   # Created by sonarqube/docker-compose.yml: start SonarQube (./sonarqube/setup.sh) before Jenkins
   sonarqube:
-    name: safe-zone-sonarqube
+    name: buy-02-sonarqube
     external: true

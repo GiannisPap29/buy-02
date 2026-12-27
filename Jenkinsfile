@@ -1,19 +1,19 @@
-// mr-jenk — CI/CD pipeline for buy-01 (docs/MR-JENK.md, ADR-012 … ADR-017); safe-zone code analysis
-// (docs/SAFE-ZONE.md, ADR-018 … ADR-020).
+// CI/CD pipeline for buy-02 (jenkins/README.md, ADR-012 … ADR-017); code analysis
+// (sonarqube/README.md, ADR-018 … ADR-020).
 //
-// Multibranch job "buy01" (jenkins/controller/casc.yaml): every branch runs this file.
+// Multibranch job "buy-02" (jenkins/controller/casc.yaml): every branch runs this file.
 //   every branch : build + unit tests (backend ∥ frontend) -> integration tests
 //                  -> SonarQube analysis (backend ∥ frontend); a failed quality gate fails the build
 //   main only    : Docker images :<build> -> deploy -> smoke test -> promote to :stable
 //                  a failed deploy or smoke test redeploys the last :stable images (rollback, ADR-015)
-//   always       : Discord message to #buy01-ci with the result (ADR-014)
+//   always       : Discord message to the team channel with the result (ADR-014)
 //   nightly      : main is built again at 02:00 (Athens time) by a timer: tests + SonarQube analysis with the current
 //                  rules and gate (continuous monitoring, R-SQ-06); no images, no deploy (nothing new to ship)
 //
 // Agents (jenkins/docker-compose.yml):
 //   maven / docker / deploy -> agent-backend  (JDK 21, Docker CLI + the host's Docker engine)
 //   node                    -> agent-frontend (Node.js 24.15.0)
-// Both agents reach SonarQube at http://sonarqube:9000 (Docker network safe-zone-sonarqube).
+// Both agents reach SonarQube at http://sonarqube:9000 (Docker network buy-02-sonarqube).
 //
 // Any failing command fails its stage; the stages after it are skipped and the build is marked FAILED.
 
@@ -34,7 +34,7 @@ pipeline {
         skipDefaultCheckout()
     }
 
-    // safe-zone continuous monitoring (R-SQ-06): a nightly build of main, so a new SonarQube rule or gate condition
+    // Continuous monitoring (R-SQ-06): a nightly build of main, so a new SonarQube rule or gate condition
     // shows up even on days without a push. Other branches get no timer (empty spec). The controller runs in UTC,
     // so the time zone is given. Takes effect after main has run this file once.
     triggers {
@@ -46,7 +46,7 @@ pipeline {
         NG_CLI_ANALYTICS = 'false'
         CI = 'true'
         // Docker Compose project of the deployed application (one environment)
-        COMPOSE_PROJECT_NAME = 'buy01-production'
+        COMPOSE_PROJECT_NAME = 'buy-02-production'
     }
 
     stages {
@@ -107,11 +107,11 @@ pipeline {
             }
         }
 
-        // ---------------- every branch: code quality (safe-zone) ----------------
+        // ---------------- every branch: code quality ----------------
 
         // SonarQube analysis on the agents that ran the tests: their workspaces still hold the compiled classes and the
         // coverage reports (JaCoCo from both backend test stages, lcov from the Frontend stage). Each scanner waits for
-        // the quality gate "safe-zone" and fails its stage when it is red, so nothing is deployed (ADR-020).
+        // the quality gate "buy-02" and fails its stage when it is red, so nothing is deployed (ADR-020).
         stage('Code analysis') {
             parallel {
                 stage('Backend analysis') {
@@ -119,7 +119,7 @@ pipeline {
                     steps {
                         checkoutCode()
                         dir('ecommerce-platform') {
-                            sonarAnalysis('safe-zone-backend', './mvnw -B -ntp sonar:sonar')
+                            sonarAnalysis('buy-02-backend', './mvnw -B -ntp sonar:sonar')
                         }
                         script {
                             if (env.BRANCH_NAME == 'main') {
@@ -140,7 +140,7 @@ pipeline {
                             // Official npm scanner; reads frontend/sonar-project.properties. It runs on the agent's
                             // JDK 21 instead of downloading a JRE from SonarQube (SonarSource advises turning JRE
                             // provisioning off for now); java isn't on the agent's PATH, so it's added from JAVA_HOME.
-                            sonarAnalysis('safe-zone-frontend',
+                            sonarAnalysis('buy-02-frontend',
                                     'PATH="$JAVA_HOME/bin:$PATH" npx --yes @sonar/scan@5.1.0 -Dsonar.scanner.skipJreProvisioning=true')
                         }
                     }
@@ -238,13 +238,13 @@ def checkoutCode() {
 
 // The images built from this repo (docker-compose.yml: image: <name>:${IMAGE_TAG:-latest})
 def appImages() {
-    return 'buy01-discovery buy01-gateway buy01-user-service buy01-product-service buy01-media-service buy01-nginx'
+    return 'buy-02-discovery buy-02-gateway buy-02-user-service buy-02-product-service buy-02-media-service buy-02-nginx'
 }
 
-// docker compose with the application's .env from the Jenkins credential "buy01-env" (masked, deleted afterwards)
+// docker compose with the application's .env from the Jenkins credential "buy-02-env" (masked, deleted afterwards)
 def compose(String args) {
-    withCredentials([file(credentialsId: 'buy01-env', variable: 'BUY01_ENV')]) {
-        sh "docker compose --env-file \"\$BUY01_ENV\" ${args}"
+    withCredentials([file(credentialsId: 'buy-02-env', variable: 'APP_ENV')]) {
+        sh "docker compose --env-file \"\$APP_ENV\" ${args}"
     }
 }
 
@@ -252,7 +252,7 @@ def compose(String args) {
 // Read from the marker tag :stable-<build> (image IDs can't tell: rebuilding the same code gives the same image).
 def stableBuild() {
     return sh(returnStdout: true, script: '''
-        docker images buy01-gateway --format '{{.Tag}}' | sed -n 's/^stable-\\([0-9][0-9]*\\)$/\\1/p' | sort -n | tail -1
+        docker images buy-02-gateway --format '{{.Tag}}' | sed -n 's/^stable-\\([0-9][0-9]*\\)$/\\1/p' | sort -n | tail -1
     ''').trim()
 }
 
@@ -304,7 +304,7 @@ def smokeTest() {
         docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/.npm \
           -v "$workspace_volume":/home/jenkins/agent -w "$WORKSPACE" \
           node:24.15.0-bookworm-slim \
-          npx -y newman@6.2.1 run postman/buy-01.postman_collection.json \
+          npx -y newman@6.2.1 run postman/buy-02.postman_collection.json \
             -e postman/docker.postman_environment.json --working-dir postman --insecure \
             -r cli,junit --reporter-junit-export test-results/newman.xml
     '''
@@ -349,11 +349,11 @@ def rollback() {
     }
 }
 
-// ---------------- code analysis helpers (safe-zone, ADR-020) ----------------
+// ---------------- code analysis helpers (ADR-020) ----------------
 
 // Runs a SonarQube scanner and waits for the quality gate (sonar.qualitygate.wait): a red gate makes the scanner exit
 // non-zero, which fails the stage. SonarQube Community Build keeps one branch per project, so:
-//   main         -> the project itself (safe-zone-backend / -frontend), with that project's analysis token
+//   main         -> the project itself (buy-02-backend / -frontend), with that project's analysis token
 //   other branch -> its own project "<project>-branch-<branch>", created on the first analysis by the technical user
 //                   jenkins-ci (token sonar-token-ci) and deleted by cleanupBranchProjects() once the branch is gone
 def sonarAnalysis(String project, String scanner) {
@@ -382,9 +382,9 @@ def cleanupBranchProjects() {
                 sonar() { printf 'user = "%s:"\\n' "$SONAR_AUTH_TOKEN" | curl -sSf -K - "$@"; }
                 branches=$(git ls-remote --heads origin | sed 's#.*refs/heads/##; s/[^A-Za-z0-9_.-]/-/g')
                 projects=$(sonar "$SONAR_HOST_URL/api/components/search?qualifiers=TRK&q=-branch-&ps=500" \\
-                  | grep -o '"key":"safe-zone-[a-z]*-branch-[^"]*"' | cut -d'"' -f4 || true)
+                  | grep -o '"key":"buy-02-[a-z]*-branch-[^"]*"' | cut -d'"' -f4 || true)
                 for key in $projects; do
-                  branch=${key#safe-zone-*-branch-}
+                  branch=${key#buy-02-*-branch-}
                   if printf '%s\\n' "$branches" | grep -qxF "$branch"; then
                     echo "SonarQube: keeping $key (branch $branch still exists)"
                   else
@@ -429,7 +429,7 @@ def recordCommit() {
     env.COMMIT_SUBJECT = sh(returnStdout: true, script: "git log -1 --format='%s'").trim()
 }
 
-// One Discord message per build in #buy01-ci: result, failed stage, commit, tests, deployment, duration, link.
+// One Discord message per build in the team channel: result, failed stage, commit, tests, deployment, duration, link.
 // The webhook URL is the Jenkins credential "discord-webhook" (masked). A failed notification never fails the build.
 def notifyDiscord() {
     def result = currentBuild.currentResult
@@ -445,14 +445,14 @@ def notifyDiscord() {
     if (result == 'SUCCESS') {
         def fixed = previous != null && previous != 'SUCCESS'
         def what = deployment.startsWith('deployed') ? 'deployed' : 'passed'
-        title = "\u2705 buy01 #${env.BUILD_NUMBER} (${branchLabel}) ${fixed ? what + ' \u2014 fixed' : what}"
+        title = "\u2705 buy-02 #${env.BUILD_NUMBER} (${branchLabel}) ${fixed ? what + ' \u2014 fixed' : what}"
     } else if (result == 'ABORTED') {
-        title = "\u23F9 buy01 #${env.BUILD_NUMBER} (${branchLabel}) aborted"
+        title = "\u23F9 buy-02 #${env.BUILD_NUMBER} (${branchLabel}) aborted"
     } else if (rolledBack) {
-        title = "\u26A0\uFE0F buy01 #${env.BUILD_NUMBER} (${env.BRANCH_NAME}) deploy failed \u2014 rolled back"
+        title = "\u26A0\uFE0F buy-02 #${env.BUILD_NUMBER} (${env.BRANCH_NAME}) deploy failed \u2014 rolled back"
         colour = 'UNSTABLE'
     } else {
-        title = "\u274C buy01 #${env.BUILD_NUMBER} (${branchLabel}) failed in ${env.FAILED_STAGE ?: 'an unknown stage'}"
+        title = "\u274C buy-02 #${env.BUILD_NUMBER} (${branchLabel}) failed in ${env.FAILED_STAGE ?: 'an unknown stage'}"
     }
 
     def deployLine
@@ -482,8 +482,8 @@ def notifyDiscord() {
                 link: env.BUILD_URL,
                 description: text,
                 result: colour,
-                footer: 'mr-jenk \u00B7 Jenkins on localhost:8090',
-                customUsername: 'Jenkins (buy01)'
+                footer: 'buy-02 \u00B7 Jenkins on localhost:8090',
+                customUsername: 'Jenkins (buy-02)'
             )
         }
     } catch (e) {

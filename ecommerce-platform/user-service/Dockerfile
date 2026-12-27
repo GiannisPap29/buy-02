@@ -1,5 +1,5 @@
 # Build context: ecommerce-platform/ (the module needs the parent pom).
-#   docker build -f user-service/Dockerfile -t buy01-user-service .
+#   docker build -f user-service/Dockerfile -t buy-02-user-service .
 
 # ---- Build: Maven + JDK 21 ------------------------------------
 FROM maven:3.9.11-eclipse-temurin-21 AS build

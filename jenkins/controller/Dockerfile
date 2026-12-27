@@ -1,4 +1,4 @@
-# mr-jenk — Jenkins controller (ADR-012).
+# Jenkins controller (ADR-012).
 # Official LTS image + pinned plugins + Configuration as Code (casc.yaml). The setup wizard is skipped:
 # users, permissions, credentials and agents all come from casc.yaml and the secret files in jenkins/secrets/.
 #   Build context: jenkins/controller/  (docker compose -f jenkins/docker-compose.yml build)

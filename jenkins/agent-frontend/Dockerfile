@@ -1,4 +1,4 @@
-# mr-jenk — frontend agent (ADR-012). Label: node.
+# Frontend agent (ADR-012). Label: node.
 # Node.js 24.15.0, the same version as the Angular build stage in nginx/Dockerfile (the Angular CLI needs
 # Node >= 22.22.3). Copied from the official Node image instead of installing it from a package repository.
 #   Build context: jenkins/agent-frontend/

@@ -1,7 +1,7 @@
-# safe-zone — GitHub integration (ADR-019, Q5 option A).
+# GitHub integration (ADR-019).
 #
 # On every push, the self-hosted runner on our machine (github-runner/) asks Jenkins to scan the repository, waits for
-# Jenkins' build of exactly this commit — tests, SonarQube analysis with the quality gate "safe-zone", and on main the
+# Jenkins' build of exactly this commit — tests, SonarQube analysis with the quality gate "buy-02", and on main the
 # deployment — and passes or fails with it. The result is the check "jenkins" on the commit and on its pull request;
 # branch protection requires it before a merge.
 #
@@ -27,7 +27,7 @@ concurrency:
 jobs:
   jenkins:
     name: jenkins
-    runs-on: [self-hosted, safe-zone]
+    runs-on: [self-hosted, buy-02]
     timeout-minutes: 60
     steps:
       - name: Jenkins build of this commit (tests, SonarQube quality gate, deploy on main)
@@ -51,11 +51,11 @@ jobs:
                   return json.loads(body) if body.startswith(b"{") else None
 
           # Jenkins names a branch job after the URL-encoded branch name ("a/b" -> "a%2Fb"); in a URL it is encoded twice
-          job = "/job/buy01/job/" + urllib.parse.quote(urllib.parse.quote(branch, safe=""), safe="")
+          job = "/job/buy-02/job/" + urllib.parse.quote(urllib.parse.quote(branch, safe=""), safe="")
           local_url = "http://localhost:8090" + job  # for people on our machine; GitHub can't open it
 
           # 1. Scan now instead of waiting up to 2 minutes: Jenkins starts a build for every new commit it finds
-          call("/job/buy01/build?delay=0", method="POST")
+          call("/job/buy-02/build?delay=0", method="POST")
           print(f"Jenkins: scan started for {branch} @ {commit[:7]}")
 
           # 2. Find Jenkins' build of exactly this commit (queued builds appear once a branch's previous build is done)

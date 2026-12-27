@@ -1,6 +1,6 @@
 ## What and why
 
-<!-- One or two sentences: what this pull request changes and why. Link the TODO item / requirement (R-…) / ADR. -->
+<!-- One or two sentences: what this pull request changes and why. Link the requirement (R2-…) / ADR. -->
 
 ## How it was tested
 
@@ -8,10 +8,10 @@
 
 ## Checklist (author)
 
-- [ ] The check **`jenkins`** is green: tests, SonarQube quality gate `safe-zone` (no new bug / vulnerability /
+- [ ] The check **`jenkins`** is green: tests, SonarQube quality gate `buy-02` (no new bug / vulnerability /
       unreviewed hotspot, new code ≥ 80 % covered, ≤ 3 % duplicated)
 - [ ] SonarQube issues on this branch are fixed, or marked with a written reason (false positive / accepted)
-      — project `safe-zone-<backend|frontend>-branch-<branch>` on http://localhost:9000
+      — project `buy-02-<backend|frontend>-branch-<branch>` on http://localhost:9000
 - [ ] Docs updated where the change affects them (at least `docs/ROADMAP.md`; API / ARCHITECTURE / README if needed)
 - [ ] No secrets, `.env` files or generated files (`target/`, `coverage/`, `.scannerwork/`) in the diff
 - [ ] Java changes formatted with `ecommerce-platform/format.sh`

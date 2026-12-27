@@ -2,7 +2,7 @@
 
 | File | What it is |
 |---|---|
-| `buy-01.postman_collection.json` | Every endpoint, through the gateway, with tests on each response |
+| `buy-02.postman_collection.json` | Every endpoint, through the gateway, with tests on each response |
 | `local.postman_environment.json` | `baseUrl` = `http://localhost:8080` (services with `./mvnw spring-boot:run`, or Docker with `docker-compose.dev.yml`) |
 | `docker.postman_environment.json` | `baseUrl` = `https://localhost` (Docker Compose, through nginx) |
 | `files/` | Upload samples: a real PNG, an SVG and a text file renamed to `.png` |
@@ -10,8 +10,8 @@
 ## Import
 
 1. Postman → **Import** → select the three JSON files.
-2. Pick the environment (top right): **buy-01 docker** or **buy-01 local**.
-3. For **buy-01 docker**: Settings → General → turn off **SSL certificate verification** (the certificate is
+2. Pick the environment (top right): **buy-02 docker** or **buy-02 local**.
+3. For **buy-02 docker**: Settings → General → turn off **SSL certificate verification** (the certificate is
    self-signed).
 4. For the uploads: Settings → General → **Working directory** = this `postman/` folder, so `files/sample.png` is
    found. (Or pick the file again in a request's Body tab.)
@@ -33,13 +33,13 @@ need (`sellerToken`, `clientToken`, `productId`, `mediaId`, …) in collection v
 - The test password is the collection variable `password`; it is a test value, not a secret. Tokens are only kept
   in the variables of your local Postman, never in these files.
 - Each run leaves one small avatar image in the bucket (avatars can't be deleted, by design).
-- With **buy-01 docker**, nginx rate-limits login/register (10/min, burst 20). One run uses about 9 of them;
+- With **buy-02 docker**, nginx rate-limits login/register (10/min, burst 20). One run uses about 9 of them;
   running the collection more than twice within a minute gives 429 on the auth requests. Wait a minute.
 
 ## Command line (Newman)
 
 ```bash
-npx newman@6.2.1 run postman/buy-01.postman_collection.json \
+npx newman@6.2.1 run postman/buy-02.postman_collection.json \
     -e postman/docker.postman_environment.json --working-dir postman --insecure
 ```
 

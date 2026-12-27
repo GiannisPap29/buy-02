@@ -163,13 +163,13 @@ Data model: [DATA-MODEL.md](DATA-MODEL.md). API paths: [ADR-007](DECISIONS.md#ad
 
 ---
 
-## 4. mr-jenk — CI/CD pipeline
+## 4. CI/CD pipeline
 
-Built and verified on 2026-11-13/14 (ADR-012 … ADR-017; ADR-016 withdrawn). Details and evidence: [MR-JENK.md](MR-JENK.md). Full plan: [MR-JENK.md](MR-JENK.md).
+Built and verified on 2026-11-13/14 (ADR-012 … ADR-017; ADR-016 withdrawn). Details: [jenkins/README.md](../jenkins/README.md).
 
 ```mermaid
 flowchart LR
-    Push["git push<br/>(Gitea, zone01)"] --> Trig["Poll SCM / webhook"]
+    Push["git push<br/>(GitHub)"] --> Trig["GitHub Actions runner /<br/>branch scan every 2 min"]
     Trig --> CO["Checkout"]
     CO --> BE["Backend build +<br/>unit tests"] & FE["Frontend tests +<br/>build (Vitest)"]
     BE & FE --> IT["Integration tests<br/>(Testcontainers)"]
@@ -187,6 +187,6 @@ flowchart LR
 | Jenkins controller (Docker, port 8090) | Schedules builds, stores reports and credentials; 0 executors | ADR-012 |
 | `agent-backend` (SSH agent) | JDK 21, Docker CLI + host socket: Maven, Testcontainers, image build, deploy | ADR-012 |
 | `agent-frontend` (SSH agent) | Node 24.15.0: `npm ci`, `ng test`, `ng build` | ADR-012, ADR-017 |
-| Deployment target | This machine, Docker Compose project `buy01-production` | ADR-015 |
-| Source / trigger | Gitea (zone01), multibranch scan every 2 minutes; all branches tested, only `main` deployed | ADR-013 |
+| Deployment target | This machine, Docker Compose project `buy-02-production` | ADR-015 |
+| Source / trigger | GitHub (`GiannisPap29/buy-02`); started by the GitHub Actions runner on every push, plus a branch scan every 2 minutes; all branches tested, only `main` deployed | ADR-013, ADR-019 |
 | Notifications | Discord channel webhook (secret text credential) | ADR-014 |

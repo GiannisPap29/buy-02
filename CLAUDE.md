@@ -1,6 +1,6 @@
-# CLAUDE.md — rules for working on buy-01
+# CLAUDE.md — rules for working on buy-02
 
-buy-01 is a school e-commerce project: Spring Boot microservices (`ecommerce-platform/`) and an Angular front end
+buy-02 is a school e-commerce project: Spring Boot microservices (`ecommerce-platform/`) and an Angular front end
 (`frontend/`, Angular 22; the CLI needs Node.js ≥ 22.22.3). Read [README.md](README.md) and [docs/](docs/) before changing anything.
 
 ## How to work with the user
@@ -14,10 +14,12 @@ buy-01 is a school e-commerce project: Spring Boot microservices (`ecommerce-pla
 
 ## Architecture
 
-- Decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 … ADR-011). Follow them; changing one
+- Decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 … ADR-022). Follow them; changing one
   needs the user's agreement first.
-- The data model in [docs/DATA-MODEL.md](docs/DATA-MODEL.md) is fixed. Don't add fields.
-- The requirements baseline is [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
+- The data model in [docs/DATA-MODEL.md](docs/DATA-MODEL.md) is agreed. buy-02 extends it; every new field or
+  collection needs the user's agreement first.
+- Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md). Phases and open decisions:
+  [docs/ROADMAP.md](docs/ROADMAP.md).
 - API paths start with `/api` and are owned by each service (ADR-007).
 
 ## Code
@@ -39,34 +41,22 @@ buy-01 is a school e-commerce project: Spring Boot microservices (`ecommerce-pla
 - After a change, update the affected docs, at least [docs/ROADMAP.md](docs/ROADMAP.md) (done / known issues),
   plus API, ARCHITECTURE or README when they are affected.
 
-## mr-jenk — Jenkins CI/CD
+## CI/CD and code quality
 
-- Plan, decisions and evidence: [docs/MR-JENK.md](docs/MR-JENK.md) (ADR-012 … ADR-017; ADR-016 withdrawn, no bonus).
-- Jenkins lives in `jenkins/` (Docker, configured as code in `jenkins/controller/casc.yaml`); the pipeline is the root
-  `Jenkinsfile`. Changes to Jenkins go into those files, not into the Jenkins UI (JCasC overwrites UI changes).
-- Jenkins' secrets are files in the git-ignored `jenkins/secrets/` and `jenkins/.env`; never print or commit them.
-- Every push to `main` on GitHub (`GiannisPap29/safe-zone`, ADR-019) is built **and deployed** to https://localhost within ~2 minutes; try risky pipeline
-  changes on another branch (built and tested, never deployed) or with Jenkins *Replay*.
-- Before pushing a `Jenkinsfile` change, validate it with Jenkins' linter
-  (`POST /pipeline-model-converter/validate`, command in [jenkins/README.md](jenkins/README.md)).
-
-## safe-zone — SonarQube
-
-- Plan, open questions and evidence: [docs/SAFE-ZONE.md](docs/SAFE-ZONE.md) (ADR-018 … ADR-022, **Proposed**);
-  requirements R-SQ-01…12 / audit S1…S13 in [docs/REQUIREMENTS.md § 6](docs/REQUIREMENTS.md); checklist TODO.md § 9.
-- Q1 answered (2026-12-02): **GitHub is the main repository** (https://github.com/GiannisPap29/safe-zone, public);
-  zone01 receives `main` for submission. Remaining open questions: Q3 … Q5, Q7.
-- SonarQube lives in `sonarqube/` (Docker, UI on http://localhost:9000), configured by `sonarqube/setup.sh` through the
-  Web API. Change SonarQube settings in `setup.sh`, not only in the UI. Its secrets are files in the git-ignored
-  `sonarqube/secrets/` and `sonarqube/.env`; never print or commit them.
-- Start SonarQube before Jenkins: the Jenkins agents join SonarQube's Docker network, and Jenkins reads the SonarQube
-  tokens from `sonarqube/secrets/`. Every branch build runs *Code analysis*; a red quality gate fails the build.
-- GitHub Actions: `.github/workflows/jenkins.yml` runs on the self-hosted runner in `github-runner/` (start it after
-  Jenkins) and only triggers Jenkins and reports its result (check `jenkins`). Keep it `push`-only with no checkout:
-  the repository is public. Runner secrets live in the git-ignored `github-runner/secrets/`.
-- Review process (ADR-021): since 2026-12-09 `.github/branch-protection.json` is applied: `main` takes changes only through pull
-  requests with a green `jenkins` check and the other team member's approval (also for admins). Suggest a branch +
-  pull request for every change; never suggest a direct push to `main`.
+- The main repository is https://github.com/GiannisPap29/buy-02 (public); zone01 receives `main` for submission. A push
+  to GitHub `main` is built **and deployed** to https://localhost.
+- One name everywhere: `buy-02` (images, Compose projects, Jenkins job, SonarQube projects and gate).
+- Decisions: ADR-012 … ADR-022. Setup and pitfalls: [jenkins/README.md](jenkins/README.md),
+  [sonarqube/README.md](sonarqube/README.md), [github-runner/README.md](github-runner/README.md).
+- Jenkins is configured as code (`jenkins/controller/casc.yaml`), SonarQube by `sonarqube/setup.sh`. Change those files,
+  not the UI.
+- Pipeline: the root `Jenkinsfile`. Every branch is tested and analysed (a red quality gate fails the build); only
+  `main` is deployed. Validate a change with Jenkins' linter first (command in [jenkins/README.md](jenkins/README.md)).
+- Secrets are files in the git-ignored `jenkins/`, `sonarqube/` and `github-runner/` `secrets/` folders and `.env`
+  files; never print or commit them.
+- Start order: SonarQube → Jenkins → GitHub runner.
+- Keep `.github/workflows/jenkins.yml` `push`-only with no checkout (self-hosted runner).
+- Review process (ADR-021): suggest a branch and a pull request for every change; never suggest a direct push to `main`.
 
 ## Local testing notes
 

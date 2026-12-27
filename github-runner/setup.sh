@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# safe-zone — set up the GitHub Actions self-hosted runner (ADR-019). Safe to run again: it only adds what is missing.
+# Set up the GitHub Actions self-hosted runner (ADR-019). Safe to run again: it only adds what is missing.
 #
 # Needs: Jenkins running (http://localhost:8090), the GitHub CLI signed in with admin rights on the repository
 # (`gh auth login`), python3. Never prints a secret.
@@ -29,7 +29,7 @@ fi
 # shellcheck disable=SC1091
 . ./.env
 : "${GITHUB_REPOSITORY_SLUG:?set GITHUB_REPOSITORY_SLUG in github-runner/.env}"
-RUNNER_NAME=${RUNNER_NAME:-safe-zone-local}
+RUNNER_NAME=${RUNNER_NAME:-buy-02-local}
 
 gh auth status > /dev/null 2>&1 || { echo "error: run 'gh auth login' first" >&2; exit 1; }
 curl -fs -o /dev/null "$JENKINS/login" || { echo "error: Jenkins is not running on $JENKINS" >&2; exit 1; }
@@ -57,7 +57,7 @@ fi
 # --- Registration (only once) ----------------------------------------------------
 registered=$(gh api "repos/$GITHUB_REPOSITORY_SLUG/actions/runners" \
   --jq "[.runners[] | select(.name == \"$RUNNER_NAME\")] | length")
-state_volume=safe-zone-github-runner_runner_state
+state_volume=buy-02-github-runner_runner_state
 if [ "$registered" = 0 ] || ! docker volume inspect "$state_volume" > /dev/null 2>&1; then
   gh api -X POST "repos/$GITHUB_REPOSITORY_SLUG/actions/runners/registration-token" --jq .token \
     | tr -d '\n' > secrets/registration_token
@@ -80,13 +80,13 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 if [ "$status" != online ]; then
-  echo "error: the runner is not online on GitHub; see: docker logs safe-zone-github-runner" >&2
+  echo "error: the runner is not online on GitHub; see: docker logs buy-02-github-runner" >&2
   exit 1
 fi
 
 cat <<EOF
 
-GitHub Actions runner "$RUNNER_NAME" is online for $GITHUB_REPOSITORY_SLUG (labels: self-hosted, linux, x64, safe-zone)
+GitHub Actions runner "$RUNNER_NAME" is online for $GITHUB_REPOSITORY_SLUG (labels: self-hosted, linux, x64, buy-02)
   GitHub:  https://github.com/$GITHUB_REPOSITORY_SLUG/settings/actions/runners
-  Logs:    docker logs -f safe-zone-github-runner
+  Logs:    docker logs -f buy-02-github-runner
 EOF

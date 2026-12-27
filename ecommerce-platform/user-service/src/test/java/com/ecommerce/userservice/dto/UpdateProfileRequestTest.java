@@ -14,7 +14,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 
-// The "name" rule: optional, but when sent it must contain a non-blank character (safe-zone: linear regex, S8786).
+// The "name" rule: optional, but when sent it must contain a non-blank character (linear regex, S8786).
 class UpdateProfileRequestTest {
 
     private static ValidatorFactory factory;

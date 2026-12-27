@@ -1,10 +1,10 @@
-# mr-jenk — Jenkins Configuration as Code (ADR-012).
+# Jenkins Configuration as Code (ADR-012).
 # Applied on every start of the controller. No secret is written here: passwords, tokens and keys are read from
 # the files that docker compose mounts in /run/secrets/ (created by jenkins/setup.sh, git-ignored).
 # User names come from jenkins/.env (not secret).
 
 jenkins:
-  systemMessage: "buy01 · mr-jenk CI/CD + safe-zone SonarQube analysis. Builds run on the agents; the controller has no executors."
+  systemMessage: "buy-02 · CI/CD + SonarQube analysis. Builds run on the agents; the controller has no executors."
   # Builds never run on the controller (security + keeps it responsive)
   numExecutors: 0
   mode: EXCLUSIVE
@@ -27,7 +27,7 @@ jenkins:
         - id: "viewer"
           name: "Viewer (demo account)"
           password: "${trim:${readFile:/run/secrets/viewer_password}}"
-        # Technical account of the GitHub Actions runner (safe-zone, ADR-019): uses an API token, never signs in
+        # Technical account of the GitHub Actions runner (ADR-019): uses an API token, never signs in
         - id: "github-actions"
           name: "GitHub Actions (technical account)"
           password: "${trim:${readFile:/run/secrets/github_actions_password}}"
@@ -118,7 +118,7 @@ security:
 unclassified:
   location:
     url: "http://localhost:8090/"
-  # SonarQube server for withSonarQubeEnv (safe-zone, ADR-020). Reached over the Docker network safe-zone-sonarqube.
+  # SonarQube server for withSonarQubeEnv (ADR-020). Reached over the Docker network buy-02-sonarqube.
   # Default token: jenkins-ci (branch analyses); main overrides it with each project's own analysis token.
   sonarGlobalConfiguration:
     buildWrapperEnabled: true
@@ -146,26 +146,26 @@ credentials:
               scope: GLOBAL
               id: "discord-webhook"
               secret: "${trim:${readFile:/run/secrets/discord_webhook}}"
-              description: "Discord #buy01-ci webhook URL"
+              description: "Discord channel webhook URL"
           # The project's .env (JWT secret, MongoDB credentials, Cloudflare R2), used by the deploy stage
           - file:
               scope: GLOBAL
-              id: "buy01-env"
+              id: "buy-02-env"
               fileName: ".env"
-              secretBytes: "${readFileBase64:/run/secrets/buy01_env}"
-              description: "buy01 .env for docker compose (deploy)"
-          # SonarQube tokens (safe-zone, ADR-020), created by sonarqube/setup.sh. Each project analysis token can only
+              secretBytes: "${readFileBase64:/run/secrets/app_env}"
+              description: "buy-02 .env for docker compose (deploy)"
+          # SonarQube tokens (ADR-020), created by sonarqube/setup.sh. Each project analysis token can only
           # analyse its own project (main builds); jenkins-ci's token analyses and creates the per-branch projects.
           - string:
               scope: GLOBAL
-              id: "sonar-token-safe-zone-backend"
+              id: "sonar-token-buy-02-backend"
               secret: "${trim:${readFile:/run/secrets/sonar_token_backend}}"
-              description: "SonarQube analysis token: safe-zone-backend (main)"
+              description: "SonarQube analysis token: buy-02-backend (main)"
           - string:
               scope: GLOBAL
-              id: "sonar-token-safe-zone-frontend"
+              id: "sonar-token-buy-02-frontend"
               secret: "${trim:${readFile:/run/secrets/sonar_token_frontend}}"
-              description: "SonarQube analysis token: safe-zone-frontend (main)"
+              description: "SonarQube analysis token: buy-02-frontend (main)"
           - string:
               scope: GLOBAL
               id: "sonar-token-ci"
@@ -177,15 +177,14 @@ credentials:
 # Note: JCasC replaces ${...} in this script, so the Groovy below doesn't use that syntax.
 jobs:
   - script: |
-      multibranchPipelineJob('buy01') {
-        displayName('buy01')
-        description('buy-01 e-commerce platform: build, tests and SonarQube analysis for every branch; deploy from main. Source: GitHub (public), scanned every 2 minutes.')
+      multibranchPipelineJob('buy-02') {
+        displayName('buy-02')
+        description('buy-02 e-commerce platform: build, tests and SonarQube analysis for every branch; deploy from main. Source: GitHub (public), scanned every 2 minutes.')
         branchSources {
           git {
-            // id kept from the zone01 source so the branch jobs keep their build history (ADR-019)
-            id('buy01-zone01-gitea')
+            id('buy-02-github')
             // Public repository: cloned over HTTPS without a credential (plain git, no GitHub API rate limit)
-            remote('https://github.com/GiannisPap29/safe-zone.git')
+            remote('https://github.com/GiannisPap29/buy-02.git')
           }
         }
         factory {

@@ -18,17 +18,17 @@ Decisions are made one at a time and recorded here.
 | [009](#adr-009--angular-app-structure) | Angular app structure | Accepted |
 | [010](#adr-010--java-version) | Java version | Accepted |
 | [011](#adr-011--image-upload-validation) | Image upload validation | Accepted |
-| [012](#adr-012--mr-jenk-jenkins-hosting-agents-and-security) | mr-jenk: Jenkins hosting, agents and security | Accepted |
-| [013](#adr-013--mr-jenk-build-trigger) | mr-jenk: build trigger | Accepted |
-| [014](#adr-014--mr-jenk-notifications) | mr-jenk: notifications | Accepted |
-| [015](#adr-015--mr-jenk-deployment-and-rollback) | mr-jenk: deployment and rollback | Accepted |
-| [016](#adr-016--mr-jenk-environments-and-build-parameters) | mr-jenk: environments and build parameters | Withdrawn |
-| [017](#adr-017--mr-jenk-frontend-test-runner-in-ci) | mr-jenk: frontend test runner in CI | Accepted |
-| [018](#adr-018--safe-zone-sonarqube-hosting-and-security) | safe-zone: SonarQube hosting and security | Accepted |
-| [019](#adr-019--safe-zone-source-host-and-github-integration) | safe-zone: source host and GitHub integration | Accepted |
-| [020](#adr-020--safe-zone-analysis-in-the-pipeline-and-quality-gate) | safe-zone: analysis in the pipeline and quality gate | Accepted |
-| [021](#adr-021--safe-zone-code-review-and-approval) | safe-zone: code review and approval | Accepted |
-| [022](#adr-022--safe-zone-notifications-and-ide-bonus) | safe-zone: notifications and IDE (bonus) | Proposed |
+| [012](#adr-012--jenkins-hosting-agents-and-security) | Jenkins hosting, agents and security | Accepted |
+| [013](#adr-013--build-trigger) | Build trigger | Accepted |
+| [014](#adr-014--notifications) | Notifications | Accepted |
+| [015](#adr-015--deployment-and-rollback) | Deployment and rollback | Accepted |
+| [016](#adr-016--environments-and-build-parameters) | Environments and build parameters | Withdrawn |
+| [017](#adr-017--frontend-test-runner-in-ci) | Frontend test runner in CI | Accepted |
+| [018](#adr-018--sonarqube-hosting-and-security) | SonarQube hosting and security | Accepted |
+| [019](#adr-019--source-host-and-github-integration) | Source host and GitHub integration | Accepted |
+| [020](#adr-020--analysis-in-the-pipeline-and-quality-gate) | Analysis in the pipeline and quality gate | Accepted |
+| [021](#adr-021--code-review-and-approval) | Code review and approval | Accepted |
+| [022](#adr-022--notifications-and-ide-bonus) | Notifications and IDE (bonus) | Proposed |
 
 ---
 
@@ -36,14 +36,14 @@ Decisions are made one at a time and recorded here.
 
 **Status: Accepted (2026-10-10). Not applied yet.**
 
-**Context.** The repo root is `buy-01/`. All backend code lives in `ecommerce-platform/`, with
+**Context.** The repo root is `buy-02/`. All backend code lives in `ecommerce-platform/`, with
 `docker-compose.yml` inside it. The front end needs a place.
 
 **Decision.** Keep `ecommerce-platform/` as the backend folder name (no rename). Add `frontend/` next to it, and
 put `docker-compose.yml` at the repo root, because it runs both backend and frontend.
 
 ```
-buy-01/
+buy-02/
 ├── docs/                 # documentation
 ├── ecommerce-platform/   # backend (Maven modules), name unchanged
 ├── frontend/             # Angular app (created later)
@@ -401,11 +401,11 @@ is set by the client and can lie. Only the magic-byte check verifies the real co
 
 ---
 
-## ADR-012 — mr-jenk: Jenkins hosting, agents and security
+## ADR-012 — Jenkins hosting, agents and security
 
-**Status: Accepted (2026-11-13): option A.** Details: [MR-JENK.md § 3 and § 7](MR-JENK.md).
+**Status: Accepted (2026-11-13): option A.** Details: [jenkins/README.md](../jenkins/README.md).
 
-**Context.** mr-jenk needs a Jenkins that builds, tests and deploys buy-01. The tests need Docker
+**Context.** The project needs a Jenkins that builds, tests and deploys it. The tests need Docker
 (Testcontainers) and the deployment is Docker Compose on this machine. The audit downloads the project, so the
 Jenkins setup must be reproducible, and it checks permissions and secret handling.
 
@@ -434,48 +434,24 @@ and read by `casc.yaml`; they never appear as environment variables. See [jenkin
 
 ---
 
-## ADR-013 — mr-jenk: build trigger
+## ADR-013 — Build trigger
 
-**Status: Accepted (2026-11-13): Gitea + Poll SCM.**
+**Status: Accepted (2026-11-13), updated 2026-12-27 for the buy-02 repository.**
 
-**Context.** The repository is on Gitea at `platform.zone01.gr`, not GitHub. A push webhook must reach Jenkins
-over the internet; a Jenkins on a laptop behind NAT can't be reached without a tunnel, and we may not have
-webhook rights on the zone01 repository.
+**Context.** Jenkins runs on our machine behind NAT, so a push webhook from GitHub can't reach it without a tunnel.
 
-**Options.** A. Poll SCM every 2 minutes (`pollSCM('H/2 * * * *')`). B. Gitea webhook (Gitea plugin) through a
-public tunnel. C. Both: webhook when available, polling as the fallback.
+**Decision.** The job `buy-02` is a **Multibranch Pipeline** that scans the GitHub repository every 2 minutes, so a push
+starts a build within about 2 minutes and new branches are found by themselves. Every branch is built and tested; only
+`main` is deployed. The GitHub Actions runner ([ADR-019](#adr-019--source-host-and-github-integration)) starts the scan
+right after a push; the 2-minute scan stays as the fallback.
 
-**Proposal.** A as the baseline (always works, a push starts a build within ~2 minutes); add B (option C) only if
-the team gets webhook rights and agrees on a tunnel.
-
-**Outcome (2026-11-13).** The source stays on **Gitea (zone01)**; no GitHub mirror (the brief names GitHub only as
-an example). Jenkins checks out over HTTPS with a Gitea access token stored as a Jenkins credential and polls the
-repository every 2 minutes (option A). A webhook (option C) stays possible later, but isn't planned.
-
-**Addendum (2026-11-13).** The job is a **Multibranch Pipeline**: every branch is built and tested, only `main` is
-deployed. The "every 2 minutes" check is the multibranch **periodic scan**, which also discovers new branches. The
-Gitea token is a **read-only** token of one team member (`gitea-token` credential).
-
-**Addendum (2026-11-14): no token.** zone01's Gitea doesn't let students create access tokens. Moving to GitHub was
-considered and rejected (two remotes to keep in sync, and the push trigger would still be polling).
-
-**Correction (2026-11-14): zone01 login.** The first check that the repository can be cloned anonymously was wrong:
-it had silently used the login saved on the developer's machine (`credential.helper store`). Without it the clone
-fails; the repository is **private**. A read-only deploy key isn't possible either: zone01 offers no SSH (the
-Clone menu shows only HTTPS and Tea CLI, and no port answers as an SSH server). Jenkins therefore clones over HTTPS
-with a team member's **zone01 login**: credential `gitea-login` (user name from `jenkins/.env`, password from the
-git-ignored `jenkins/secrets/gitea_password`). Accepted risk: Jenkins holds a personal school password, stored
-encrypted, masked in logs and usable only through jobs that the two admins control.
-
-**Addendum (2026-12-02): source moved to GitHub** (safe-zone, [ADR-019](#adr-019--safe-zone-source-host-and-github-integration)).
-The job scans the public GitHub repository without a credential; polling every 2 minutes stays (GitHub can't reach a
-local Jenkins). The `gitea-login` credential (zone01 password) was removed from Jenkins the same day.
+**Rejected.** A webhook through a public tunnel: one more service to run and secure.
 
 ---
 
-## ADR-014 — mr-jenk: notifications
+## ADR-014 — Notifications
 
-**Status: Accepted (2026-11-13): Discord.** Details: [MR-JENK.md § 8](MR-JENK.md).
+**Status: Accepted (2026-11-13): Discord.**
 
 **Options.** A. Email (Email Extension plugin, SMTP credentials in Jenkins). B. Slack (Slack Notification plugin,
 bot token). C. Both.
@@ -496,18 +472,18 @@ README. Email can be added later with the Email Extension plugin if an auditor i
 
 ---
 
-## ADR-015 — mr-jenk: deployment and rollback
+## ADR-015 — Deployment and rollback
 
-**Status: Accepted (2026-11-13): local server, image tags `:<build>` / `:stable`, automatic rollback.** Details: [MR-JENK.md § 5](MR-JENK.md).
+**Status: Accepted (2026-11-13): local server, image tags `:<build>` / `:stable`, automatic rollback.** Details: the [`Jenkinsfile`](../Jenkinsfile).
 
-**Context.** The brief allows "a local server". Images today have no tag (`image: buy01-gateway`), so a new build
+**Context.** The brief allows "a local server". Images today have no tag (`image: buy-02-gateway`), so a new build
 replaces the previous image and there is nothing to roll back to.
 
 **Proposal.**
 
 - Deploy to this machine with Docker Compose (`docker compose up -d --wait`, which already waits for every health
   check).
-- Tag images per build: `docker-compose.yml` uses `image: buy01-<service>:${IMAGE_TAG:-latest}` (a small change
+- Tag images per build: `docker-compose.yml` uses `image: buy-02-<service>:${IMAGE_TAG:-latest}` (a small change
   to an existing file; `latest` keeps today's manual `docker compose up` working).
 - After the deploy, a smoke test (Newman with the Postman `docker` environment). Success → tag the images
   `:stable`. Failure → redeploy `:stable` automatically, re-run the smoke test, mark the build FAILED and notify.
@@ -519,25 +495,25 @@ deployed. CI deployments use the real Cloudflare R2 bucket; the smoke test remov
 
 **Outcome (2026-11-13).** The rollback design is accepted as proposed: images tagged with the build number,
 re-tagged `:stable` after a passing smoke test, automatic redeploy of `:stable` when the deploy or the smoke test
-fails. `docker-compose.yml` gets `image: buy01-<service>:${IMAGE_TAG:-latest}`
+fails. `docker-compose.yml` gets `image: buy-02-<service>:${IMAGE_TAG:-latest}`
 in phase 4.
 
 ---
 
-## ADR-016 — mr-jenk: environments and build parameters
+## ADR-016 — Environments and build parameters
 
 **Status: Withdrawn (2026-11-14).** Parameterized builds and extra environments were the brief's optional bonus. The
-team decided not to do the bonus part, so this decision no longer applies: one environment (`buy01-production`,
+team decided not to do the bonus part, so this decision no longer applies: one environment (`buy-02-production`,
 port 443), no build parameters, no manual rollback by parameter (the automatic rollback of ADR-015 covers the
 requirement). The number is kept so links stay valid.
 
 ---
 
-## ADR-017 — mr-jenk: frontend test runner in CI
+## ADR-017 — Frontend test runner in CI
 
 **Status: Accepted (2026-11-13): option A, keep Vitest.**
 
-**Context.** The mr-jenk brief hints "Jasmine/Karma for Angular". The frontend (Angular 22) already uses
+**Context.** The Jenkins brief hints "Jasmine/Karma for Angular". The frontend (Angular 22) already uses
 **Vitest** through `@angular/build:unit-test` (Angular's current default) with 59 tests.
 
 **Options.** A. Keep Vitest; produce a JUnit XML report with the builder's `reporters` / `outputFile` options.
@@ -548,9 +524,9 @@ failing build on a failing test, JUnit report) without rewriting working tests o
 
 ---
 
-## ADR-018 — safe-zone: SonarQube hosting and security
+## ADR-018 — SonarQube hosting and security
 
-**Status: Accepted (2026-12-02), built in phase 1.** Details: [SAFE-ZONE.md § 3, § 8, § 14](SAFE-ZONE.md).
+**Status: Accepted (2026-12-02), built in phase 1.** Details: [sonarqube/README.md](../sonarqube/README.md).
 
 **Context.** The brief asks for SonarQube in Docker on the local machine. Community Build is free; the embedded H2
 database is for trials only. SonarQube has no configuration-as-code, and starts with `admin` / `admin`.
@@ -564,65 +540,54 @@ from a git-ignored secret, *Force user authentication*, private projects, users 
 `viewer`), the quality gate, the Jenkins webhook (with secret) and per-project analysis tokens.
 
 **Outcome (2026-12-02).** Option B as proposed: `sonarqube:26.11.0.134175-community` + `postgres:18.7-alpine`,
-compose project `safe-zone-sonarqube`. Added while building: SonarQube's defaults let every signed-in user analyse,
+compose project `buy-02-sonarqube`. Added while building: SonarQube's defaults let every signed-in user analyse,
 create projects, change issues and review hotspots; `setup.sh` takes these four permissions away from `sonar-users`
 (admins keep them, analysis per project for `sonar-administrators`). The quality gate (ADR-020) and the Jenkins webhook
 (phase 3) are added later.
 
 ---
 
-## ADR-019 — safe-zone: source host and GitHub integration
+## ADR-019 — Source host and GitHub integration
 
-**Status: Accepted (2026-12-02): option A, GitHub is the main repository.** Revisits ADR-013 (Gitea only). Details: [SAFE-ZONE.md § 5](SAFE-ZONE.md).
+**Status: Accepted (2026-12-02), repository set to buy-02 on 2026-12-27.** Details: [github-runner/README.md](../github-runner/README.md).
 
-**Context.** The safe-zone brief and audit ask explicitly for **GitHub** integration (webhooks or GitHub Actions,
-analysis on every push) and a review/approval process. The repository is on zone01 Gitea (private, no tokens, no SSH).
-A local SonarQube can't be reached by GitHub-hosted runners, and GitHub webhooks can't reach a local Jenkins.
+**Context.** The project needs pull requests, required reviews and an analysis of every push. GitHub can't reach a
+Jenkins or SonarQube that runs on our machine.
 
-**Options.** A. GitHub primary: PRs, reviews and branch protection on GitHub; GitHub Actions on a **self-hosted
-runner** on this machine; Jenkins polls GitHub with a read-only token; zone01 receives `main` for submission.
-B. zone01 primary, GitHub mirror with Actions. C. zone01 only, Gitea branch protection.
+**Decision.** The main repository is **https://github.com/GiannisPap29/buy-02**, **public**: branch protection and
+required reviews are free on public repositories, and Jenkins clones it over HTTPS without a credential. zone01 receives
+`main` for submission.
 
-**Proposal.** A. It answers the GitHub audit questions literally, the runner needs no public URL, and Jenkins no longer
-needs a personal zone01 password (the accepted risk of ADR-013). Open: private repo + Student Pack (branch protection
-on private repos needs Pro — to verify) or public repo.
+A self-hosted runner on our machine (`github-runner/`) runs `.github/workflows/jenkins.yml` on every push: it starts
+Jenkins' branch scan, waits for the build of that commit and passes or fails with it (check `jenkins`). Jenkins stays the
+only place that builds, analyses and deploys. Because the repository is public: `push` trigger only, no checkout,
+read-only `GITHUB_TOKEN`, approval for all outside contributors' fork workflows, and a Jenkins account
+(`github-actions`) limited to Read + Build.
 
-**Outcome (2026-12-02).** Option **A**. Staying on zone01 only (C) was considered first and dropped because the audit
-asks for a GitHub repository. Repository: **https://github.com/GiannisPap29/safe-zone**, **public** (branch protection
-and required reviews are free on public repos; the git history was checked: no secret was ever committed, only the
-`change-me` placeholders of `.env.example`). Work goes through pull requests on GitHub; zone01
-(`gpapadopoulos/safe-zone`) receives `main` for submission. The Jenkins job `buy01` scans the GitHub repository every
-2 minutes over HTTPS **without a credential** (public repo; plain Git, so no GitHub API rate limit). The branch source
-id `buy01-zone01-gitea` is kept so the branch jobs keep their history.
-
-**Addendum (2026-12-09): GitHub Actions (Q5, option A).** A self-hosted runner on our machine (`github-runner/`) runs
-the workflow `.github/workflows/jenkins.yml` on every push: it starts Jenkins' branch scan, waits for Jenkins' build of
-that commit and passes or fails with it (check `jenkins`). Jenkins stays the only place that builds, analyses and
-deploys; the 2-minute scan stays as the fallback. Options B (a second analysis in Actions) and C (a webhook relay such
-as smee.io) were rejected. Public-repo safety: `push` trigger only, no checkout, read-only `GITHUB_TOKEN`, approval for
-all outside contributors' fork workflows, Jenkins account `github-actions` limited to Read + Build. Details: SAFE-ZONE § 18.
+**Rejected.** A second analysis inside GitHub Actions; a webhook relay such as smee.io; zone01 as the main repository (no
+access tokens).
 
 ---
 
-## ADR-020 — safe-zone: analysis in the pipeline and quality gate
+## ADR-020 — Analysis in the pipeline and quality gate
 
-**Status: Accepted (2026-12-02).** Details: [SAFE-ZONE.md § 4, § 7, § 17](SAFE-ZONE.md).
+**Status: Accepted (2026-12-02).** Details: [sonarqube/README.md](../sonarqube/README.md).
 
 **Context.** Community Build analyses only one branch per project (no branch/PR analysis). The project has no
 coverage reports yet. The pipeline must fail when SonarQube finds issues.
 
 **Proposal.**
-- Two projects: `safe-zone-backend` (sonar-maven-plugin, JaCoCo) and `safe-zone-frontend` (SonarScanner CLI, Vitest
+- Two projects: `buy-02-backend` (sonar-maven-plugin, JaCoCo) and `buy-02-frontend` (SonarScanner CLI, Vitest
   `lcov`).
 - Jenkins: *Code analysis* (backend ∥ frontend) and *Quality gate* (`waitForQualityGate abortPipeline: true`) after
   *Integration tests*, before *Docker images*: a red gate stops the build and nothing is deployed.
 - `main` → the main projects; PRs / other branches → throw-away keys `…-pr-<n>` (no third-party branch plugin).
-- Rules: built-in **Sonar way** profiles; custom gate `safe-zone` on new code (Sonar way conditions, coverage ≥ 80 %).
+- Rules: built-in **Sonar way** profiles; custom gate `buy-02` on new code (Sonar way conditions, coverage ≥ 80 %).
 - Continuous monitoring: every push plus a nightly analysis of `main`.
 
-**Outcome (2026-12-02).** Accepted with these changes, found while building (SAFE-ZONE § 17):
-- Gate `safe-zone` = **all code**: no reliability issue, no security issue, all hotspots reviewed; **new code**: the
-  Sonar way conditions. The first findings were fixed before the gate was enforced (SAFE-ZONE § 16).
+**Outcome (2026-12-02).** Accepted with these changes, found while building:
+- Gate `buy-02` = **all code**: no reliability issue, no security issue, all hotspots reviewed; **new code**: the
+  Sonar way conditions. The first findings were fixed before the gate was enforced ([sonarqube/README.md](../sonarqube/README.md)).
 - The scanners fail the stage themselves (`sonar.qualitygate.wait=true`) instead of `waitForQualityGate` + webhook:
   it works for the two parallel analyses and needs no inbound webhook to Jenkins.
 - Non-`main` branches use `…-branch-<name>` projects (Jenkins builds branches, not PRs), created by the technical user
@@ -632,9 +597,9 @@ coverage reports yet. The pipeline must fail when SonarQube finds issues.
 
 ---
 
-## ADR-021 — safe-zone: code review and approval
+## ADR-021 — Code review and approval
 
-**Status: Accepted (2026-12-09).** Depends on ADR-019. Details: [SAFE-ZONE.md § 6, § 19](SAFE-ZONE.md).
+**Status: Accepted (2026-12-09).** Depends on ADR-019.
 
 **Proposal.** `main` protected: changes only through pull requests, at least **1 approval** from the other team
 member, stale approvals dismissed on new commits, required status checks (SonarQube quality gate + Jenkins build),
@@ -648,9 +613,9 @@ The protection is versioned in `.github/branch-protection.json`; merged branches
 
 ---
 
-## ADR-022 — safe-zone: notifications and IDE (bonus)
+## ADR-022 — Notifications and IDE (bonus)
 
-**Status: Proposed (2026-11-23).** In scope only if the team agrees (Q7). Details: [SAFE-ZONE.md § 10](SAFE-ZONE.md).
+**Status: Proposed (2026-11-23).** In scope only if the team agrees (Q7).
 
 **Proposal.** Notifications: the existing Discord message (ADR-014) gains the quality-gate result; SonarQube email
 notifications via SMTP optional. IDE: SonarQube for IDE (VS Code / IntelliJ) in connected mode to the local

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# safe-zone — set up and configure SonarQube (ADR-018). Safe to run again: it only adds what is missing.
+# Set up and configure SonarQube (ADR-018). Safe to run again: it only adds what is missing.
 #
 # 1. Creates, only when they don't exist yet (never overwrites, never prints a secret):
 #      sonarqube/.env                     from .env.example (stops on the first run: set the admin user names)
@@ -9,8 +9,8 @@
 # 3. Configures SonarQube through its Web API:
 #      built-in admin password changed from admin/admin · sign-in required · new projects private ·
 #      signed-in users can't analyse or create projects · team admins + demo viewer ·
-#      projects safe-zone-backend / safe-zone-frontend · one analysis token per project
-#      (sonarqube/secrets/token_<project>) · quality gate "safe-zone" (default) · technical user jenkins-ci for
+#      projects buy-02-backend / buy-02-frontend · one analysis token per project
+#      (sonarqube/secrets/token_<project>) · quality gate "buy-02" (default) · technical user jenkins-ci for
 #      the per-branch projects (sonarqube/secrets/token_jenkins_ci).
 #
 # Usage: ./sonarqube/setup.sh   (from any directory)
@@ -21,7 +21,7 @@ umask 077
 mkdir -p secrets
 
 SONAR_URL=http://localhost:9000
-PROJECTS=(safe-zone-backend safe-zone-frontend)
+PROJECTS=(buy-02-backend buy-02-frontend)
 
 # --- 1. settings and secrets --------------------------------------------------
 if [ ! -e .env ]; then
@@ -112,10 +112,10 @@ admin_api -X POST "$SONAR_URL/api/permissions/add_project_creator_to_template" -
   -d permission=admin
 echo "security settings applied"
 
-# --- Quality gate "safe-zone" (ADR-020, Q4), the default for every project -------------------------------------
+# --- Quality gate "buy-02" (ADR-020), the default for every project -------------------------------------
 # All code: no reliability issue (bug), no security issue (vulnerability), every security hotspot reviewed.
 # New code: the built-in "Sonar way" conditions.
-GATE=safe-zone
+GATE=buy-02
 GATE_CONDITIONS=(
   "software_quality_reliability_issues GT 0"
   "software_quality_security_issues GT 0"
@@ -234,6 +234,6 @@ SonarQube is ready: $SONAR_URL (this machine only)
   Team admins: $SONAR_ADMIN1_ID, $SONAR_ADMIN2_ID   passwords: sonarqube/secrets/admin1_password, admin2_password
   Demo viewer: viewer                    password: sonarqube/secrets/viewer_password
   Projects:    ${PROJECTS[*]}
-  Gate:        safe-zone (default for every project)
+  Gate:        buy-02 (default for every project)
   Tokens:      sonarqube/secrets/token_<project> (main), token_jenkins_ci (branches) — Jenkins credentials
 EOF

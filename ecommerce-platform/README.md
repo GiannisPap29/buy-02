@@ -1,6 +1,6 @@
 # ecommerce-platform (backend)
 
-Maven multi-module backend for buy-01. Project-wide documentation lives in [`../docs`](../docs) and starts at
+Maven multi-module backend for buy-02. Project-wide documentation lives in [`../docs`](../docs) and starts at
 the [root README](../README.md).
 
 | Module | Type | Port |

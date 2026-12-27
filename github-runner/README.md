@@ -1,6 +1,6 @@
-# github-runner/ — GitHub Actions self-hosted runner (safe-zone, ADR-019)
+# github-runner/ — GitHub Actions self-hosted runner (ADR-019)
 
-On every push to https://github.com/GiannisPap29/safe-zone, the workflow
+On every push to https://github.com/GiannisPap29/buy-02, the workflow
 [`.github/workflows/jenkins.yml`](../.github/workflows/jenkins.yml) runs on this runner (on our machine). It asks
 Jenkins to scan the repository, waits for Jenkins' build of exactly the pushed commit (tests, SonarQube analysis with
 the quality gate, and on `main` the deployment) and passes or fails with it. GitHub shows the result as the check
@@ -15,8 +15,8 @@ Jenkins is still the only place that builds, analyses and deploys; the 2-minute 
 
 | File | What it is |
 |---|---|
-| `docker-compose.yml` | Compose project `safe-zone-github-runner`: the official image `ghcr.io/actions/actions-runner:2.338.2`, no published port, joins Jenkins' network `buy01-jenkins_default` (Jenkins at `http://buy01-jenkins:8080`), no Docker socket |
-| `entrypoint.sh` | registers the runner once (labels `self-hosted, linux, x64, safe-zone`), keeps the registration in the volume `runner_state`, then starts it |
+| `docker-compose.yml` | Compose project `buy-02-github-runner`: the official image `ghcr.io/actions/actions-runner:2.338.2`, no published port, joins Jenkins' network `buy-02-jenkins_default` (Jenkins at `http://buy-02-jenkins:8080`), no Docker socket |
+| `entrypoint.sh` | registers the runner once (labels `self-hosted, linux, x64, buy-02`), keeps the registration in the volume `runner_state`, then starts it |
 | `setup.sh` | creates the secrets, applies the repository safety setting, starts the runner, waits until GitHub shows it online. Safe to run again |
 | `.env.example` | template for the git-ignored `github-runner/.env`: repository and runner name (not secret) |
 | `secrets/` | git-ignored, mode 600 (below) |
@@ -28,12 +28,12 @@ Order: SonarQube → Jenkins → runner. You need the GitHub CLI signed in with 
 
 ```bash
 ./github-runner/setup.sh
-docker logs -f safe-zone-github-runner          # "Listening for Jobs"
+docker logs -f buy-02-github-runner          # "Listening for Jobs"
 docker compose -f github-runner/docker-compose.yml down     # stop (keeps the registration)
 docker compose -f github-runner/docker-compose.yml up -d    # start again
 ```
 
-GitHub: *Settings → Actions → Runners* shows `safe-zone-local` (Idle / Active / Offline). While it is offline, pushed
+GitHub: *Settings → Actions → Runners* shows `buy-02-local` (Idle / Active / Offline). While it is offline, pushed
 commits wait with a pending check (Jenkins still builds them through its 2-minute scan).
 
 ## Secrets (`github-runner/secrets/`, git-ignored)

@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "6f4f3a52-6c1b-4f0e-9a43-0f3c5d1b0a01",
-    "name": "buy-01",
-    "description": "Every endpoint of buy-01, through the gateway. Run the folders in order (or the whole collection with the Runner / Newman): each request saves what the next ones need (tokens, ids).\n\nPick an environment: **buy-01 local** (gateway on http://localhost:8080) or **buy-01 docker** (https://localhost, self-signed certificate: turn off Settings → General → SSL certificate verification).\n\nTest users are created with a new email on every run. Their password is the collection variable `password` (a test value, not a secret).",
+    "name": "buy-02",
+    "description": "Every endpoint of buy-02, through the gateway. Run the folders in order (or the whole collection with the Runner / Newman): each request saves what the next ones need (tokens, ids).\n\nPick an environment: **buy-02 local** (gateway on http://localhost:8080) or **buy-02 docker** (https://localhost, self-signed certificate: turn off Settings → General → SSL certificate verification).\n\nTest users are created with a new email on every run. Their password is the collection variable `password` (a test value, not a secret).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

@@ -1,24 +1,24 @@
-# safe-zone — GitHub Actions self-hosted runner (ADR-019, Q5 option A).
+# GitHub Actions self-hosted runner (ADR-019).
 #
 # Start:  ./github-runner/setup.sh   (Jenkins must be running; creates the secrets, registers the runner, starts it)
 #
 # The runner connects OUT to GitHub (no port is published, nothing on GitHub needs to reach this machine) and runs
 # the workflow .github/workflows/jenkins.yml: on every push it asks Jenkins to build that commit and reports the
 # result as a check on GitHub. It talks to Jenkins over Jenkins' Docker network. It has no Docker socket.
-name: safe-zone-github-runner
+name: buy-02-github-runner
 
 services:
   runner:
     image: ghcr.io/actions/actions-runner:2.338.2
-    container_name: safe-zone-github-runner
+    container_name: buy-02-github-runner
     restart: unless-stopped
     entrypoint: ["bash", "/home/runner/entrypoint.sh"]
     environment:
       # Not secret
       GITHUB_REPOSITORY_SLUG: ${GITHUB_REPOSITORY_SLUG:?set GITHUB_REPOSITORY_SLUG in github-runner/.env}
-      RUNNER_NAME: ${RUNNER_NAME:-safe-zone-local}
+      RUNNER_NAME: ${RUNNER_NAME:-buy-02-local}
       # Jenkins as seen from Jenkins' Docker network (the workflow reads it)
-      JENKINS_URL: http://buy01-jenkins:8080
+      JENKINS_URL: http://buy-02-jenkins:8080
     secrets:
       - registration_token
       - jenkins_api_token
@@ -43,5 +43,5 @@ volumes:
 networks:
   # Created by jenkins/docker-compose.yml: start Jenkins before the runner
   jenkins:
-    name: buy01-jenkins_default
+    name: buy-02-jenkins_default
     external: true

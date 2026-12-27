@@ -136,9 +136,9 @@ All Java code uses one shared Eclipse formatter profile:
   check out one of those old commits, git shows your local build output as "modified"; run
   `git restore ecommerce-platform/` before switching back or pulling.
 
-## mr-jenk — Commands the CI pipeline will run
+## Commands the CI pipeline will run
 
-What the Jenkins pipeline runs ([`Jenkinsfile`](../Jenkinsfile), [MR-JENK.md](MR-JENK.md)); they work locally the same way.
+What the Jenkins pipeline runs ([`Jenkinsfile`](../Jenkinsfile)); they work locally the same way.
 
 | Step | Command (directory) | Report |
 |---|---|---|
@@ -147,22 +147,22 @@ What the Jenkins pipeline runs ([`Jenkinsfile`](../Jenkinsfile), [MR-JENK.md](MR
 | Frontend tests | `npm ci && npx ng test --watch=false --coverage --reporters=junit --reporters=default --output-file=test-results/junit.xml` (`frontend/`, Node ≥ 22.22.3; CI uses 24.15.0) | `frontend/test-results/junit.xml`, `frontend/coverage/frontend/lcov.info` (git-ignored) |
 | Frontend build | `npx ng build` (`frontend/`) | `frontend/dist/` |
 | Images + deploy | `docker compose up -d --build --wait` (repo root) | container health |
-| Smoke test | `npx newman run postman/buy-01.postman_collection.json -e postman/docker.postman_environment.json --working-dir postman --insecure -r cli,junit` | Newman JUnit XML |
-| Code analysis (safe-zone) | backend `./mvnw sonar:sonar`, frontend `npx @sonar/scan@5.1.0 -Dsonar.scanner.skipJreProvisioning=true`, both with `-Dsonar.qualitygate.wait=true` (see *Coverage and SonarQube analysis* below) | SonarQube projects; red gate = non-zero exit |
+| Smoke test | `npx newman run postman/buy-02.postman_collection.json -e postman/docker.postman_environment.json --working-dir postman --insecure -r cli,junit` | Newman JUnit XML |
+| Code analysis | backend `./mvnw sonar:sonar`, frontend `npx @sonar/scan@5.1.0 -Dsonar.scanner.skipJreProvisioning=true`, both with `-Dsonar.qualitygate.wait=true` (see *Coverage and SonarQube analysis* below) | SonarQube projects; red gate = non-zero exit |
 
 Jenkins itself listens on **127.0.0.1:8090**, because 8080 is the gateway's port in `docker-compose.dev.yml`.
 Start / stop: [jenkins/README.md](../jenkins/README.md) (`docker compose -f jenkins/docker-compose.yml …`).
 
-## safe-zone — Coverage and SonarQube analysis
+## Coverage and SonarQube analysis
 
-Plan: [SAFE-ZONE.md](SAFE-ZONE.md). SonarQube runs on <http://localhost:9000> ([sonarqube/README.md](../sonarqube/README.md)).
+SonarQube runs on <http://localhost:9000> ([sonarqube/README.md](../sonarqube/README.md)).
 
 | Step | Command (directory) | Report |
 |---|---|---|
 | Backend coverage | JaCoCo runs with every Maven test run (root `pom.xml`); it **appends**, so `package` (unit) then `test -Dtest='*IntegrationTest'` without `clean` gives one report of both | `*/target/site/jacoco/jacoco.xml` (+ `index.html`) |
 | Frontend coverage | `npx ng test --watch=false --coverage` (`frontend/`; reporters `lcov` + `text-summary` in `angular.json`) | `frontend/coverage/frontend/lcov.info` (git-ignored) |
-| Backend analysis | `SONAR_TOKEN=$(cat ../sonarqube/secrets/token_safe-zone-backend) SONAR_HOST_URL=http://localhost:9000 ./mvnw -B sonar:sonar` (`ecommerce-platform/`, after the tests) | project `safe-zone-backend` |
-| Frontend analysis | `SONAR_TOKEN=$(cat ../sonarqube/secrets/token_safe-zone-frontend) docker run --rm -u "$(id -u):$(id -g)" --network safe-zone-sonarqube -e SONAR_TOKEN -e SONAR_HOST_URL=http://sonarqube:9000 -v "$PWD":/usr/src sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0` (`frontend/`, after the coverage run; settings in `frontend/sonar-project.properties`) | project `safe-zone-frontend` |
+| Backend analysis | `SONAR_TOKEN=$(cat ../sonarqube/secrets/token_buy-02-backend) SONAR_HOST_URL=http://localhost:9000 ./mvnw -B sonar:sonar` (`ecommerce-platform/`, after the tests) | project `buy-02-backend` |
+| Frontend analysis | `SONAR_TOKEN=$(cat ../sonarqube/secrets/token_buy-02-frontend) docker run --rm -u "$(id -u):$(id -g)" --network buy-02-sonarqube -e SONAR_TOKEN -e SONAR_HOST_URL=http://sonarqube:9000 -v "$PWD":/usr/src sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0` (`frontend/`, after the coverage run; settings in `frontend/sonar-project.properties`) | project `buy-02-frontend` |
 
 The token is passed as an environment variable set from its file, never typed on the command line.
 

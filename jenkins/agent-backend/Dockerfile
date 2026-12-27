@@ -1,4 +1,4 @@
-# mr-jenk — backend / Docker / deploy agent (ADR-012). Labels: maven docker deploy.
+# Backend / Docker / deploy agent (ADR-012). Labels: maven docker deploy.
 # JDK 21 (from the base image) for ./mvnw, and the Docker CLI + Compose plugin, which talk to the host's Docker
 # engine through the mounted socket: Testcontainers, image builds and the deployment.
 #   Build context: jenkins/agent-backend/

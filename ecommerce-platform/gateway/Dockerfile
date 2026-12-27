@@ -1,5 +1,5 @@
 # Build context: ecommerce-platform/ (the module needs the parent pom).
-#   docker build -f gateway/Dockerfile -t buy01-gateway .
+#   docker build -f gateway/Dockerfile -t buy-02-gateway .
 
 # ---- Build: Maven + JDK 21 ------------------------------------
 FROM maven:3.9.11-eclipse-temurin-21 AS build

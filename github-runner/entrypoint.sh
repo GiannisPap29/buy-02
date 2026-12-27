@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# safe-zone — start the GitHub Actions runner (runs inside the container, see docker-compose.yml).
+# Start the GitHub Actions runner (runs inside the container, see docker-compose.yml).
 # First start: register with the one-time token and keep the registration in the volume. Later starts: reuse it.
 set -euo pipefail
 
@@ -22,7 +22,7 @@ else
   ./config.sh --unattended --replace \
     --url "https://github.com/$GITHUB_REPOSITORY_SLUG" \
     --token "$token" \
-    --name "$RUNNER_NAME" --labels safe-zone --work _work
+    --name "$RUNNER_NAME" --labels buy-02 --work _work
   for f in "${FILES[@]}"; do cp -a "$f" "$STATE/"; done
 fi
 

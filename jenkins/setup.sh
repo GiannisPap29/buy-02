@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# mr-jenk — one-time setup for the Jenkins stack (ADR-012).
+# One-time setup for the Jenkins stack (ADR-012).
 #
 # Creates, only when they don't exist yet (never overwrites, never prints a secret):
 #   jenkins/.env                      from .env.example, with DOCKER_GID and JENKINS_AGENT_SSH_PUBKEY filled in
 #   jenkins/secrets/*_password        random passwords for the 2 admins, the developer / viewer demo accounts and
-#                                     the github-actions technical account (safe-zone)
+#                                     the github-actions technical account
 #   jenkins/secrets/agent_ssh_key     SSH key pair: controller -> agents
-#   jenkins/secrets/discord_webhook   placeholder: replace with the Discord #buy01-ci webhook URL
+#   jenkins/secrets/discord_webhook   placeholder: replace with the Discord channel webhook URL
 #
 # Usage: ./jenkins/setup.sh   (from any directory)
 set -euo pipefail
@@ -33,7 +33,7 @@ done
 
 # --- SSH key pair for the agents ----------------------------------------------
 if [ ! -s secrets/agent_ssh_key ]; then
-  ssh-keygen -q -t ed25519 -N '' -C 'buy01-jenkins-agents' -f secrets/agent_ssh_key
+  ssh-keygen -q -t ed25519 -N '' -C 'buy-02-jenkins-agents' -f secrets/agent_ssh_key
   echo "created secrets/agent_ssh_key (+ .pub)"
 fi
 
@@ -66,7 +66,7 @@ set_var JENKINS_AGENT_SSH_PUBKEY "$(cat secrets/agent_ssh_key.pub)"
 chmod 700 secrets
 chmod 644 secrets/*
 
-# --- the application's .env (deploy credential buy01-env) ----------------------
+# --- the application's .env (deploy credential buy-02-env) ----------------------
 if [ ! -e ../.env ]; then
   echo "warning: ../.env is missing; create it from ../.env.example (see README) before starting Jenkins" >&2
 fi

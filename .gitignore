@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------
-# buy-01 monorepo .gitignore
+# buy-02 monorepo .gitignore
 # ---------------------------------------------------------------
 
 # ---- Java / Maven ---------------------------------------------
@@ -63,7 +63,7 @@ nbdist/
 *.jks
 !**/src/test/resources/**/*.p12
 certs/
-# mr-jenk: Jenkins passwords, tokens and the agents' SSH key (jenkins/setup.sh)
+# Jenkins passwords, tokens and the agents' SSH key (jenkins/setup.sh)
 jenkins/secrets/
 
 # ---- Local runtime data ---------------------------------------
@@ -75,12 +75,12 @@ data/
 .DS_Store
 Thumbs.db
 
-# safe-zone: SonarQube passwords, tokens and database password (sonarqube/setup.sh)
+# SonarQube passwords, tokens and database password (sonarqube/setup.sh)
 sonarqube/secrets/
 
-# safe-zone: SonarQube scanner work files (CLI work folder, Maven scanner's Spring model cache)
+# SonarQube scanner work files (CLI work folder, Maven scanner's Spring model cache)
 .scannerwork/
 .sonar/
 
-# safe-zone: GitHub Actions runner secrets (github-runner/setup.sh)
+# GitHub Actions runner secrets (github-runner/setup.sh)
 github-runner/secrets/

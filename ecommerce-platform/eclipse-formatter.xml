@@ -6,7 +6,7 @@
   Only the settings below differ from Eclipse's built-in defaults.
 -->
 <profiles version="23">
-    <profile kind="CodeFormatterProfile" name="buy-01" version="23">
+    <profile kind="CodeFormatterProfile" name="buy-02" version="23">
         <setting id="org.eclipse.jdt.core.formatter.tabulation.char" value="space"/>
         <setting id="org.eclipse.jdt.core.formatter.tabulation.size" value="4"/>
         <setting id="org.eclipse.jdt.core.formatter.indentation.size" value="4"/>

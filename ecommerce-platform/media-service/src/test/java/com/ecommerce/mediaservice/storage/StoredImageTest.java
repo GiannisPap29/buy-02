@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import com.ecommerce.mediaservice.storage.ImageStorage.StoredImage;
 
-// A record compares arrays by reference; StoredImage compares the image bytes (safe-zone, SonarQube java:S6218).
+// A record compares arrays by reference; StoredImage compares the image bytes (SonarQube java:S6218).
 class StoredImageTest {
 
     @Test
