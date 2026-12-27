@@ -46,7 +46,15 @@ Emails are stored lower-case, so uniqueness ignores case.
 
 ### Errors
 
-Every error is JSON: `{ status, message, errors?, timestamp }` (`errors` lists invalid fields on validation failures).
+Every error, from every service, the gateway and nginx, is JSON ([ADR-023](DECISIONS.md#adr-023--error-format)):
+
+```json
+{ "code": "BAD_REQUEST", "message": "Validation failed", "details": { "name": "must not be blank" } }
+```
+
+- `code`: the name of the HTTP status. `details`: one message per invalid field, `{}` otherwise.
+- nginx answers 429 (rate limit), 413 (body over 3 MB) and 503 (gateway down); the gateway answers 404 (unknown path)
+  and 503 (a service is down).
 
 | Code | When |
 |---|---|

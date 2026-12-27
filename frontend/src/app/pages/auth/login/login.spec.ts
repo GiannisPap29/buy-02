@@ -72,7 +72,7 @@ describe('Login', () => {
         () =>
           new HttpErrorResponse({
             status: 401,
-            error: { status: 401, message: 'Invalid credentials' },
+            error: { code: 'UNAUTHORIZED', message: 'Invalid credentials' },
           }),
       ),
     );

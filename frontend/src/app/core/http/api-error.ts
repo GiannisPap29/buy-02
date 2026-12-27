@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-// The backend's error body: { status, message, errors?, timestamp } (nginx's 429 has status + message only).
+// The body of every backend error (ADR-023); details holds one message per invalid field.
 export interface ApiErrorBody {
-  status: number;
+  code: string;
   message: string;
-  errors?: Record<string, string>;
+  details: Record<string, string>;
 }
 
 export interface ApiError {
@@ -36,6 +36,6 @@ export function toApiError(
   return {
     status,
     message: messages[status] ?? fallback,
-    fieldErrors: body.errors ?? {},
+    fieldErrors: body.details ?? {},
   };
 }

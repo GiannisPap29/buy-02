@@ -852,7 +852,7 @@
     },
     {
       "name": "4. Errors & security (audit)",
-      "description": "Expected failures. Every error is JSON: { status, message, errors?, timestamp }.",
+      "description": "Expected failures. Every error is JSON: { code, message, details }.",
       "item": [
         {
           "name": "400 Register with invalid fields",
@@ -863,9 +863,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"JSON error body with status 400\", () => pm.expect(pm.response.json().status).to.eql(400));",
-                  "const errors = pm.response.json().errors;",
-                  "pm.test(\"field errors listed\", () => pm.expect(errors).to.include.all.keys(\"email\", \"password\", \"role\"));"
+                  "pm.test(\"JSON error body with code BAD_REQUEST\", () => pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));",
+                  "const details = pm.response.json().details;",
+                  "pm.test(\"field errors listed\", () => pm.expect(details).to.include.all.keys(\"email\", \"password\", \"role\"));"
                 ]
               }
             }
@@ -918,7 +918,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"JSON error body with status 409\", () => pm.expect(pm.response.json().status).to.eql(409));"
+                  "pm.test(\"JSON error body with code CONFLICT\", () => pm.expect(pm.response.json().code).to.eql(\"CONFLICT\"));"
                 ]
               }
             }
@@ -962,7 +962,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"401 Unauthorized\", () => pm.response.to.have.status(401));",
-                  "pm.test(\"JSON error body with status 401\", () => pm.expect(pm.response.json().status).to.eql(401));",
+                  "pm.test(\"JSON error body with code UNAUTHORIZED\", () => pm.expect(pm.response.json().code).to.eql(\"UNAUTHORIZED\"));",
                   "pm.test(\"no token\", () => pm.expect(pm.response.json()).to.not.have.property(\"token\"));"
                 ]
               }
@@ -1007,7 +1007,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"401 Unauthorized\", () => pm.response.to.have.status(401));",
-                  "pm.test(\"JSON error body with status 401\", () => pm.expect(pm.response.json().status).to.eql(401));"
+                  "pm.test(\"JSON error body with code UNAUTHORIZED\", () => pm.expect(pm.response.json().code).to.eql(\"UNAUTHORIZED\"));"
                 ]
               }
             }
@@ -1059,7 +1059,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"401 Unauthorized\", () => pm.response.to.have.status(401));",
-                  "pm.test(\"JSON error body with status 401\", () => pm.expect(pm.response.json().status).to.eql(401));"
+                  "pm.test(\"JSON error body with code UNAUTHORIZED\", () => pm.expect(pm.response.json().code).to.eql(\"UNAUTHORIZED\"));"
                 ]
               }
             }
@@ -1093,7 +1093,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"JSON error body with status 403\", () => pm.expect(pm.response.json().status).to.eql(403));"
+                  "pm.test(\"JSON error body with code FORBIDDEN\", () => pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN\"));"
                 ]
               }
             }
@@ -1140,7 +1140,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"JSON error body with status 403\", () => pm.expect(pm.response.json().status).to.eql(403));"
+                  "pm.test(\"JSON error body with code FORBIDDEN\", () => pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN\"));"
                 ]
               }
             }
@@ -1186,7 +1186,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"JSON error body with status 403\", () => pm.expect(pm.response.json().status).to.eql(403));"
+                  "pm.test(\"JSON error body with code FORBIDDEN\", () => pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN\"));"
                 ]
               }
             }
@@ -1233,8 +1233,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"JSON error body with status 400\", () => pm.expect(pm.response.json().status).to.eql(400));",
-                  "pm.test(\"field errors listed\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"name\", \"price\", \"quantity\"));"
+                  "pm.test(\"JSON error body with code BAD_REQUEST\", () => pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));",
+                  "pm.test(\"field errors listed\", () => pm.expect(pm.response.json().details).to.include.all.keys(\"name\", \"price\", \"quantity\"));"
                 ]
               }
             }
@@ -1281,7 +1281,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"JSON error body with status 404\", () => pm.expect(pm.response.json().status).to.eql(404));"
+                  "pm.test(\"JSON error body with code NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
                 ]
               }
             }
@@ -1373,7 +1373,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"JSON error body with status 404\", () => pm.expect(pm.response.json().status).to.eql(404));"
+                  "pm.test(\"JSON error body with code NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
                 ]
               }
             }
@@ -1422,7 +1422,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"JSON error body with status 404\", () => pm.expect(pm.response.json().status).to.eql(404));"
+                  "pm.test(\"JSON error body with code NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
                 ]
               }
             }
@@ -1457,7 +1457,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"JSON error body with status 404\", () => pm.expect(pm.response.json().status).to.eql(404));"
+                  "pm.test(\"JSON error body with code NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
                 ]
               }
             }
@@ -1508,7 +1508,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"JSON error body with status 404\", () => pm.expect(pm.response.json().status).to.eql(404));"
+                  "pm.test(\"JSON error body with code NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
                 ]
               }
             }
@@ -1544,7 +1544,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"JSON error body with status 400\", () => pm.expect(pm.response.json().status).to.eql(400));"
+                  "pm.test(\"JSON error body with code BAD_REQUEST\", () => pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));"
                 ]
               }
             }
@@ -1590,7 +1590,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"JSON error body with status 400\", () => pm.expect(pm.response.json().status).to.eql(400));"
+                  "pm.test(\"JSON error body with code BAD_REQUEST\", () => pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));"
                 ]
               }
             }
@@ -1637,7 +1637,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"JSON error body with status 400\", () => pm.expect(pm.response.json().status).to.eql(400));"
+                  "pm.test(\"JSON error body with code BAD_REQUEST\", () => pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));"
                 ]
               }
             }
@@ -1682,7 +1682,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"JSON error body with status 403\", () => pm.expect(pm.response.json().status).to.eql(403));"
+                  "pm.test(\"JSON error body with code FORBIDDEN\", () => pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN\"));"
                 ]
               }
             }

@@ -1,36 +1,14 @@
 package com.ecommerce.productservice.dto;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
+import org.springframework.http.HttpStatus;
 
-import java.time.Instant;
 import java.util.Map;
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
-public class ErrorResponse {
-    private final int status;
-    private final String message;
-    private final Map<String, String> errors;
-    private final Instant timestamp = Instant.now();
+// The body of every error (ADR-023): code = the name of the HTTP status (e.g. NOT_FOUND), message = text for people,
+// details = one message per invalid field, empty when there is nothing to add.
+public record ErrorResponse(String code, String message, Map<String, String> details) {
 
-    public ErrorResponse(int status, String message, Map<String, String> errors) {
-        this.status = status;
-        this.message = message;
-        this.errors = errors;
-    }
-
-    public int getStatus() {
-        return status;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public Map<String, String> getErrors() {
-        return errors;
-    }
-
-    public Instant getTimestamp() {
-        return timestamp;
+    public ErrorResponse(int status, String message, Map<String, String> details) {
+        this(HttpStatus.valueOf(status).name(), message, details == null ? Map.of() : details);
     }
 }

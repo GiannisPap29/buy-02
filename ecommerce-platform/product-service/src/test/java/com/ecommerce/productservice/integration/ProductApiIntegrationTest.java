@@ -77,14 +77,14 @@ class ProductApiIntegrationTest {
     void unknownProductReturns404Json() throws Exception {
         mockMvc.perform(get("/api/products/does-not-exist"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
     @Test
     void createWithoutTokenReturns401Json() throws Exception {
         mockMvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content(productJson("Lamp")))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401));
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
     }
 
     @Test
@@ -99,7 +99,7 @@ class ProductApiIntegrationTest {
         mockMvc.perform(post("/api/products").header("Authorization", bearer(TestTokens.token("c1", "CLIENT")))
                 .contentType(MediaType.APPLICATION_JSON).content(productJson("Lamp")))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.status").value(403));
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
     @Test
@@ -121,9 +121,9 @@ class ProductApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\" \",\"price\":0,\"quantity\":-1}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.name").exists())
-                .andExpect(jsonPath("$.errors.price").exists())
-                .andExpect(jsonPath("$.errors.quantity").exists());
+                .andExpect(jsonPath("$.details.name").exists())
+                .andExpect(jsonPath("$.details.price").exists())
+                .andExpect(jsonPath("$.details.quantity").exists());
     }
 
     @Test

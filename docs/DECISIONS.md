@@ -29,6 +29,7 @@ Decisions are made one at a time and recorded here.
 | [020](#adr-020--analysis-in-the-pipeline-and-quality-gate) | Analysis in the pipeline and quality gate | Accepted |
 | [021](#adr-021--code-review-and-approval) | Code review and approval | Accepted |
 | [022](#adr-022--notifications-and-ide-bonus) | Notifications and IDE (bonus) | Proposed |
+| [023](#adr-023--error-format) | Error format | Accepted |
 
 ---
 
@@ -620,3 +621,17 @@ The protection is versioned in `.github/branch-protection.json`; merged branches
 **Proposal.** Notifications: the existing Discord message (ADR-014) gains the quality-gate result; SonarQube email
 notifications via SMTP optional. IDE: SonarQube for IDE (VS Code / IntelliJ) in connected mode to the local
 SonarQube, recommended in `.vscode/extensions.json`; tokens stay in each developer's IDE.
+
+---
+
+## ADR-023 — Error format
+
+**Status: Accepted (2026-12-27).**
+
+**Context.** The buy-02 brief asks for one error schema, `{ code, message, details }`. The services returned
+`{ status, message, errors, timestamp }`; the gateway's own errors and nginx's error pages had other formats.
+
+**Decision.** Every error body is `{ code, message, details }`. `code` is the name of the HTTP status (`NOT_FOUND`,
+`CONFLICT`, …); a service may use a more specific code when the client must tell two cases apart. `details` maps invalid
+fields to messages and is `{}` when empty. The gateway never shows an exception's own text, because it names internal
+services.

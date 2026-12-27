@@ -111,14 +111,14 @@ class MediaApiIntegrationTest {
     @Test
     void uploadWithoutTokenReturns401() throws Exception {
         mockMvc.perform(upload(png(), null)).andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401));
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
     }
 
     @Test
     void clientCannotUpload() throws Exception {
         mockMvc.perform(upload(png(), null).header("Authorization", bearer("c1", "CLIENT")))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.status").value(403));
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
     @Test
@@ -249,7 +249,7 @@ class MediaApiIntegrationTest {
         mockMvc.perform(get("/api/media/images/" + id + "/validate-avatar")
                 .header("Authorization", bearer(newId(), "SELLER")))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
     @Test

@@ -79,7 +79,7 @@ class UserApiIntegrationTest {
         mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content(registerJson("Bob", email.toUpperCase(), "CLIENT")))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.code").value("CONFLICT"))
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
@@ -88,10 +88,10 @@ class UserApiIntegrationTest {
         mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"\",\"email\":\"not-an-email\",\"password\":\"123\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.email").exists())
-                .andExpect(jsonPath("$.errors.password").exists())
-                .andExpect(jsonPath("$.errors.role").exists());
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.details.email").exists())
+                .andExpect(jsonPath("$.details.password").exists())
+                .andExpect(jsonPath("$.details.role").exists());
     }
 
     @Test
@@ -114,7 +114,7 @@ class UserApiIntegrationTest {
         mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content(loginJson(email, "wrong-password")))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
                 .andExpect(jsonPath("$.token").doesNotExist());
     }
 
@@ -123,7 +123,7 @@ class UserApiIntegrationTest {
         mockMvc.perform(get("/api/me"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("WWW-Authenticate", "Bearer"))
-                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
                 .andExpect(jsonPath("$.message").value("Authentication required"));
         mockMvc.perform(get("/api/me").header("Authorization", "Bearer not-a-jwt"))
                 .andExpect(status().isUnauthorized())
@@ -161,7 +161,7 @@ class UserApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"avatar\":\"/api/media/images/abc123\"}"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.status").value(403));
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
         verifyNoInteractions(mediaClient);
     }
 
@@ -176,7 +176,7 @@ class UserApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Must not be saved\",\"avatar\":\"/api/media/images/missing\"}"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
 
         mockMvc.perform(get("/api/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -195,7 +195,7 @@ class UserApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Must not be saved\",\"avatar\":\"/api/media/images/abc123\"}"))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.status").value(503));
+                .andExpect(jsonPath("$.code").value("SERVICE_UNAVAILABLE"));
 
         mockMvc.perform(get("/api/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -226,7 +226,7 @@ class UserApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"avatar\":\"https://evil.example.com/x.png\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.avatar").exists())
+                .andExpect(jsonPath("$.details.avatar").exists())
                 .andExpect(jsonPath("$.message", not(containsString("evil"))));
     }
 

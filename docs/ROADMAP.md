@@ -7,7 +7,7 @@ Legend: ✅ done · 🟡 in progress · ❌ not started. Requirement IDs: [REQUI
 | # | Phase | Requirements | Status |
 |---|---|---|---|
 | 0 | **Clean up:** docs, one name (`buy-02`), CI pointed at the buy-02 GitHub repository | R2-CI | 🟡 files done; first push, `./stack.sh setup` and branch protection left |
-| 1 | **Foundations:** agree the data model, new error format, product `category` | R2-DB, R2-ERR | ❌ |
+| 1 | **Foundations:** agree the data model, new error format, product `category` | R2-DB, R2-ERR | 🟡 error format done |
 | 2 | **Search:** filters, sort and pagination in product-service; search page; product details page | R2-SRC | ❌ |
 | 3 | **Cart:** new `order-service` with its own MongoDB; cart page | R2-CART | ❌ |
 | 4 | **Checkout and orders:** checkout wizard; order list, details, cancel, redo, remove; seller orders | R2-CHK, R2-ORD | ❌ |
@@ -22,7 +22,6 @@ These are **proposals**. Each becomes an ADR in [DECISIONS.md](DECISIONS.md) onc
 
 | Topic | Proposal | Needed for |
 |---|---|---|
-| Error format | `{ code, message, details }` from every service, the gateway and nginx; the frontend and Postman change with it | phase 1 |
 | Product category | a new `category` field on Product | phase 1 |
 | Product list response | a page (`items`, `total`, …) instead of a plain array; changes every page that lists products | phase 2 |
 | Services | one `order-service` for cart, orders and statistics | phase 3 |
@@ -32,6 +31,8 @@ These are **proposals**. Each becomes an ADR in [DECISIONS.md](DECISIONS.md) onc
 
 ## Known issues
 
+- **To check:** `aandrik23` has not accepted the GitHub invitation yet (2026-12-27). Turn on the branch protection of
+  `main` only after that, or nobody can approve a pull request.
 - The pipeline has not run on the new repository yet.
 - The Angular CLI refuses Node.js 22.22.0; it needs ≥ 22.22.3 or ≥ 24.15.
 - After start-up the gateway can answer 503 for about 30 s, until it sees every service in Eureka.

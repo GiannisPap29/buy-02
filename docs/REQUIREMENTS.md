@@ -37,7 +37,7 @@ From the [buy-02 brief](../buy-02.md). Legend: ✅ done · 🟡 partial · ❌ n
 
 | ID | Requirement | Status |
 |---|---|---|
-| R2-ERR-01 | One error format everywhere: `{ code, message, details }` | ❌ today `{ status, message, errors, timestamp }` |
+| R2-ERR-01 | One error format everywhere: `{ code, message, details }` | ✅ services, gateway and nginx (ADR-023) |
 | R2-ERR-02 | 400, 401/403, 404, 409; no unhandled 5xx | 🟡 done for the existing services |
 | R2-SEC-01 | Every change needs sign-in; public endpoints only read | 🟡 done for the existing services |
 | R2-SEC-02 | Server-side checks: client or seller, order ownership, allowed status changes | ❌ |
