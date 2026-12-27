@@ -1,5 +1,6 @@
 package com.ecommerce.productservice.dto;
 
+import com.ecommerce.productservice.model.Category;
 import com.ecommerce.productservice.model.Product;
 
 import java.util.List;
@@ -10,24 +11,23 @@ public class ProductResponse {
     private String description;
     private Double price;
     private Integer quantity;
+    private Category category;
     private String userId;
     private List<String> imageUrls;
 
-    public ProductResponse(String id, String name, String description, Double price, Integer quantity,
-            String userId, List<String> imageUrls) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.price = price;
-        this.quantity = quantity;
-        this.userId = userId;
-        this.imageUrls = imageUrls;
+    private ProductResponse(Product product) {
+        this.id = product.getId();
+        this.name = product.getName();
+        this.description = product.getDescription();
+        this.price = product.getPrice();
+        this.quantity = product.getQuantity();
+        this.category = product.getCategory();
+        this.userId = product.getUserId();
+        this.imageUrls = product.getImageUrls() == null ? List.of() : product.getImageUrls();
     }
 
     public static ProductResponse from(Product product) {
-        return new ProductResponse(product.getId(), product.getName(), product.getDescription(),
-                product.getPrice(), product.getQuantity(), product.getUserId(),
-                product.getImageUrls() == null ? List.of() : product.getImageUrls());
+        return new ProductResponse(product);
     }
 
     public String getId() {
@@ -48,6 +48,10 @@ public class ProductResponse {
 
     public Integer getQuantity() {
         return quantity;
+    }
+
+    public Category getCategory() {
+        return category;
     }
 
     public String getUserId() {

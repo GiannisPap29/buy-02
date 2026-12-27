@@ -1,5 +1,6 @@
 package com.ecommerce.productservice.dto;
 
+import com.ecommerce.productservice.model.Category;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -23,6 +24,10 @@ public class ProductRequest {
     @NotNull
     @PositiveOrZero
     private Integer quantity;
+
+    // An unknown value never gets here: it is a 400 "Malformed request body"
+    @NotNull
+    private Category category;
 
     public String getName() {
         return name;
@@ -54,5 +59,13 @@ public class ProductRequest {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }

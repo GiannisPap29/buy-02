@@ -1,6 +1,7 @@
 # Data Model
 
-Baseline: the project's database design diagram (User, Product, Media).
+User, Product and Media exist in code. Category, Cart and Order were agreed for buy-02 on 2026-12-27; Cart and Order are
+not built yet.
 
 ```mermaid
 classDiagram
@@ -19,7 +20,23 @@ classDiagram
         +String description
         +Double price
         +Int quantity
+        +Enum category
         +String userId
+    }
+    class Cart {
+        +String userId
+        +CartItem[] items
+        +Date updatedAt
+    }
+    class Order {
+        +String id
+        +String clientId
+        +String sellerId
+        +OrderItem[] items
+        +Decimal total
+        +Address address
+        +Enum status
+        +Date createdAt
     }
     class Media {
         +String id
@@ -29,6 +46,8 @@ classDiagram
     }
     User "1" -- "n" Product : owns
     Product "1" -- "n" Media : has
+    User "1" -- "0..1" Cart : fills
+    User "1" -- "n" Order : buys / sells
 ```
 
 ---
@@ -52,7 +71,7 @@ classDiagram
 
 ## Product — Product Service
 
-**Status: agreed (2026-10-08). Exactly as in the diagram.**
+**Status: agreed (2026-10-08); `category` added 2026-12-27.**
 
 | Field | Type |
 |---|---|
@@ -61,11 +80,12 @@ classDiagram
 | `description` | String |
 | `price` | Double |
 | `quantity` | Int |
+| `category` | Enum: `ELECTRONICS`, `FASHION`, `HOME`, `BEAUTY`, `SPORTS`, `BOOKS`, `TOYS`, `OTHER` |
 | `userId` | String (the owning seller) |
 | `imageUrls` | String[] (`/api/media/images/{id}`, upload order; the first is the cover) — added 2026-10-25 |
 
 **Validation** (agreed 2026-10-10): `name` not blank, max 100 characters; `description` max 1000 characters;
-`price` > 0; `quantity` ≥ 0. Invalid input → 400. `userId` always comes from the token, never from the request body.
+`price` > 0; `quantity` ≥ 0; `category` required, from the list. Products saved without one count as `OTHER`. Invalid input → 400. `userId` always comes from the token, never from the request body.
 
 **Images:** a product's images are the Media items whose `productId` equals the product's `id` (the source of
 truth, in Media Service). Product Service keeps a copy of their URLs in `imageUrls`, from the `IMAGE_UPLOADED` and
@@ -112,6 +132,39 @@ saving any submitted profile fields. Name-only changes do not depend on Media Se
 **Existing data:** No records or R2 objects are deleted or backfilled. Old avatars remain viewable, but cannot be
 newly linked without an uploader record. Re-upload an old image to create a verifiable avatar. Never infer the
 owner of a legacy avatar from an unverified URL already stored on a profile.
+
+## Cart — Order Service
+
+**Status: agreed (2026-12-27), not built yet.** One cart per client.
+
+| Field | Type |
+|---|---|
+| `userId` | String (the client) |
+| `items[]` | `productId`, `quantity` |
+| `updatedAt` | Date |
+
+Names, prices and stock are never stored in the cart: they come live from Product Service.
+
+## Order — Order Service
+
+**Status: agreed (2026-12-27), not built yet.** Checkout creates **one order per seller**.
+
+| Field | Type |
+|---|---|
+| `id` | String |
+| `clientId`, `sellerId` | String |
+| `items[]` | `productId`, `name`, `category`, `price`, `quantity`, `imageUrl`: a copy, so later product edits don't change the order |
+| `total` | Decimal |
+| `address` | full name, phone, street, city, postal code |
+| `paymentMethod` | Enum: pay on delivery |
+| `status` | Enum: `PENDING` → `CONFIRMED` → `SHIPPED` → `DELIVERED`, or `CANCELLED` |
+| `statusHistory[]` | status and time of each change (the timeline) |
+| `createdAt` | Date |
+| who removed it | hidden from the client's or the seller's list; never deleted |
+
+**Rules:** only clients buy. The seller moves the status forward. An order can be cancelled only while `PENDING` or
+`CONFIRMED`. Statistics are calculated from orders, not stored; money counts as spent or earned once the order is
+`DELIVERED`.
 
 ---
 

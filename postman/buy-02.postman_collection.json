@@ -369,7 +369,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Desk lamp\",\n  \"description\": \"LED desk lamp, warm white\",\n  \"price\": 24.99,\n  \"quantity\": 10\n}",
+              "raw": "{\n  \"name\": \"Desk lamp\",\n  \"description\": \"LED desk lamp, warm white\",\n  \"price\": 24.99,\n  \"quantity\": 10,\n  \"category\": \"HOME\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -484,7 +484,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Desk lamp\",\n  \"description\": \"LED desk lamp, warm white, dimmable\",\n  \"price\": 21.5,\n  \"quantity\": 8\n}",
+              "raw": "{\n  \"name\": \"Desk lamp\",\n  \"description\": \"LED desk lamp, warm white, dimmable\",\n  \"price\": 21.5,\n  \"quantity\": 8,\n  \"category\": \"HOME\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1032,7 +1032,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"No token\",\n  \"price\": 1,\n  \"quantity\": 1\n}",
+              "raw": "{\n  \"name\": \"No token\",\n  \"price\": 1,\n  \"quantity\": 1,\n  \"category\": \"HOME\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1122,7 +1122,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Client product\",\n  \"price\": 1,\n  \"quantity\": 1\n}",
+              "raw": "{\n  \"name\": \"Client product\",\n  \"price\": 1,\n  \"quantity\": 1,\n  \"category\": \"HOME\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1234,7 +1234,7 @@
                 "exec": [
                   "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
                   "pm.test(\"JSON error body with code BAD_REQUEST\", () => pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));",
-                  "pm.test(\"field errors listed\", () => pm.expect(pm.response.json().details).to.include.all.keys(\"name\", \"price\", \"quantity\"));"
+                  "pm.test(\"field errors listed\", () => pm.expect(pm.response.json().details).to.include.all.keys(\"name\", \"price\", \"quantity\", \"category\"));"
                 ]
               }
             }
@@ -1403,7 +1403,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Hijacked\",\n  \"price\": 1,\n  \"quantity\": 1\n}",
+              "raw": "{\n  \"name\": \"Hijacked\",\n  \"price\": 1,\n  \"quantity\": 1,\n  \"category\": \"HOME\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

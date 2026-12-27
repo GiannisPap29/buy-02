@@ -76,7 +76,7 @@ exception handler, actuator, Eureka. Kafka at `KAFKA_BOOTSTRAP_SERVERS` (default
 (topic `product-created`, `{ productId, userId }`) and consumes `IMAGE_UPLOADED` / `IMAGE_DELETED` from
 media-service to keep `imageUrls` in sync (ADR-006).
 
-A product in every response: `{ id, name, description, price, quantity, userId, imageUrls }`. `imageUrls` lists
+A product in every response: `{ id, name, description, price, quantity, category, userId, imageUrls }`. `imageUrls` lists
 the product's image URLs (`/api/media/images/{id}`) in upload order, the first being the cover. It is filled a
 moment after an upload; clients don't send it (it's ignored in requests).
 
@@ -88,7 +88,7 @@ moment after an upload; clients don't send it (it's ignored in requests).
 | `PUT /api/products/{id}` | SELLER, owner | `200` |
 | `DELETE /api/products/{id}` | SELLER, owner | `204`; publishes `PRODUCT_DELETED { productId }` to Kafka |
 
-- Body: `{ name, description, price, quantity }`. Validation in [DATA-MODEL.md](DATA-MODEL.md#product--product-service).
+- Body: `{ name, description, price, quantity, category }`; an unknown category is a `400`. Validation in [DATA-MODEL.md](DATA-MODEL.md#product--product-service).
 - A CLIENT writing → `403`. A seller touching **another seller's** product → `404` (the brief: "404 when not
   owned"; other sellers' products aren't revealed).
 - Kafka down → the delete still succeeds; the publish failure is logged ([ADR-006](DECISIONS.md#adr-006--asynchronous-events-kafka)).

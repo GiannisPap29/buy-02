@@ -1,6 +1,6 @@
 import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { Product } from '../../core/models/product';
+import { CATEGORY_LABELS, Product } from '../../core/models/product';
 import { ProductService } from '../../core/services/product';
 
 @Component({
@@ -10,6 +10,7 @@ import { ProductService } from '../../core/services/product';
   styleUrl: './products.scss',
 })
 export class Products {
+  protected readonly categoryLabels = CATEGORY_LABELS;
   private readonly productService = inject(ProductService);
 
   protected readonly products = signal<Product[]>([]);

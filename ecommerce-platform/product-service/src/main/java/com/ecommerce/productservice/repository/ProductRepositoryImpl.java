@@ -24,7 +24,8 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
                 .set("name", product.getName())
                 .set("description", product.getDescription())
                 .set("price", product.getPrice())
-                .set("quantity", product.getQuantity());
+                .set("quantity", product.getQuantity())
+                .set("category", product.getCategory());
         return Optional.ofNullable(mongoTemplate.findAndModify(byId(product.getId()), update,
                 FindAndModifyOptions.options().returnNew(true), Product.class));
     }

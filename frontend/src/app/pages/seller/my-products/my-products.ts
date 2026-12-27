@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { toApiError } from '../../../core/http/api-error';
-import { Product } from '../../../core/models/product';
+import { CATEGORY_LABELS, Product } from '../../../core/models/product';
 import { AuthService } from '../../../core/services/auth';
 import { ProductService } from '../../../core/services/product';
 
@@ -16,6 +16,7 @@ import { ProductService } from '../../../core/services/product';
   styleUrl: './my-products.scss',
 })
 export class MyProducts {
+  protected readonly categoryLabels = CATEGORY_LABELS;
   private readonly productService = inject(ProductService);
   private readonly auth = inject(AuthService);
   private readonly snackBar = inject(MatSnackBar);

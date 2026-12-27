@@ -13,6 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toApiError } from '../../../core/http/api-error';
+import { CATEGORY_LABELS, ProductCategory } from '../../../core/models/product';
 import { ProductService } from '../../../core/services/product';
 import { ProductImages } from '../product-images/product-images';
 
@@ -46,6 +47,8 @@ export class ProductForm {
   // null when creating a new product
   protected readonly productId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
+  protected readonly categories = Object.entries(CATEGORY_LABELS);
+
   // Same rules as product-service's ProductRequest
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, notBlank, Validators.maxLength(100)]],
@@ -55,6 +58,7 @@ export class ProductForm {
       null as number | null,
       [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)],
     ],
+    category: ['' as ProductCategory | '', Validators.required],
   });
 
   protected readonly loading = signal(this.productId !== null);
@@ -72,6 +76,7 @@ export class ProductForm {
             description: product.description ?? '',
             price: product.price,
             quantity: product.quantity,
+            category: product.category,
           });
           this.loading.set(false);
         },
@@ -93,12 +98,14 @@ export class ProductForm {
       return;
     }
 
-    const { name, description, price, quantity } = this.form.getRawValue();
+    const { name, description, price, quantity, category } = this.form.getRawValue();
     const request = {
       name: name.trim(),
       description: description.trim(),
       price: Number(price),
       quantity: Number(quantity),
+      // not empty: the form is valid here
+      category: category as ProductCategory,
     };
     const call = this.productId
       ? this.productService.update(this.productId, request)

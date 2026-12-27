@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.ecommerce.productservice.dto.ProductRequest;
 import com.ecommerce.productservice.event.ProductEventPublisher;
 import com.ecommerce.productservice.exception.ProductNotFoundException;
+import com.ecommerce.productservice.model.Category;
 import com.ecommerce.productservice.model.Product;
 import com.ecommerce.productservice.repository.ProductRepository;
 
@@ -70,6 +71,7 @@ class ProductServiceTest {
         assertThat(created.getDescription()).isEqualTo("Bright");
         assertThat(created.getPrice()).isEqualTo(19.99);
         assertThat(created.getQuantity()).isEqualTo(3);
+        assertThat(created.getCategory()).isEqualTo(Category.HOME);
         assertThat(created.getImageUrls()).isEmpty();
         verify(eventPublisher).publishProductCreated(created.getId(), "seller-1");
     }
@@ -146,6 +148,11 @@ class ProductServiceTest {
         verify(eventPublisher, never()).publishProductDeleted(anyString());
     }
 
+    @Test
+    void productSavedWithoutACategoryCountsAsOther() {
+        assertThat(product("p1", "seller-1").getCategory()).isEqualTo(Category.OTHER);
+    }
+
     private static Product product(String id, String userId) {
         Product product = new Product();
         product.setId(id);
@@ -162,6 +169,7 @@ class ProductServiceTest {
         request.setDescription(description);
         request.setPrice(price);
         request.setQuantity(quantity);
+        request.setCategory(Category.HOME);
         return request;
     }
 }

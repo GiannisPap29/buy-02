@@ -1,9 +1,25 @@
+export type ProductCategory =
+  'ELECTRONICS' | 'FASHION' | 'HOME' | 'BEAUTY' | 'SPORTS' | 'BOOKS' | 'TOYS' | 'OTHER';
+
+// Display names, in the order the lists show them. Same values as product-service's Category.
+export const CATEGORY_LABELS: Readonly<Record<ProductCategory, string>> = {
+  ELECTRONICS: 'Electronics',
+  FASHION: 'Fashion',
+  HOME: 'Home',
+  BEAUTY: 'Beauty',
+  SPORTS: 'Sports',
+  BOOKS: 'Books',
+  TOYS: 'Toys',
+  OTHER: 'Other',
+};
+
 export interface Product {
   id: string;
   name: string;
   description: string | null;
   price: number;
   quantity: number;
+  category: ProductCategory;
   userId: string;
   // /api/media/images/{id} URLs in upload order (the first is the cover), linked by the backend (Kafka)
   imageUrls: string[];
@@ -15,4 +31,5 @@ export interface ProductRequest {
   description: string;
   price: number;
   quantity: number;
+  category: ProductCategory;
 }

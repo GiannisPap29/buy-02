@@ -15,6 +15,8 @@ public class Product {
     private String description;
     private Double price;
     private Integer quantity;
+    // null for products saved before categories existed: they count as OTHER
+    private Category category;
     // The owning seller (the token's "sub"); indexed for GET /api/products?userId=
     @Indexed
     private String userId;
@@ -63,6 +65,14 @@ public class Product {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public Category getCategory() {
+        return category == null ? Category.OTHER : category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 
     public String getUserId() {

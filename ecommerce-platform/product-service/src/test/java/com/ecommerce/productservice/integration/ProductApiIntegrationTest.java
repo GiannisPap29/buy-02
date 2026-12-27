@@ -108,11 +108,13 @@ class ProductApiIntegrationTest {
 
         mockMvc.perform(post("/api/products").header("Authorization", bearer(TestTokens.token(seller, "SELLER")))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Lamp\",\"price\":19.99,\"quantity\":3,\"userId\":\"someone-else\"}"))
+                .content(
+                        "{\"name\":\"Lamp\",\"price\":19.99,\"quantity\":3,\"category\":\"HOME\",\"userId\":\"someone-else\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNotEmpty())
                 .andExpect(jsonPath("$.userId").value(seller))
-                .andExpect(jsonPath("$.price").value(19.99));
+                .andExpect(jsonPath("$.price").value(19.99))
+                .andExpect(jsonPath("$.category").value("HOME"));
     }
 
     @Test
@@ -123,7 +125,16 @@ class ProductApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details.name").exists())
                 .andExpect(jsonPath("$.details.price").exists())
-                .andExpect(jsonPath("$.details.quantity").exists());
+                .andExpect(jsonPath("$.details.quantity").exists())
+                .andExpect(jsonPath("$.details.category").exists());
+    }
+
+    @Test
+    void unknownCategoryReturns400() throws Exception {
+        mockMvc.perform(post("/api/products").header("Authorization", bearer(TestTokens.token("s1", "SELLER")))
+                .contentType(MediaType.APPLICATION_JSON).content(productJson("Lamp").replace("BOOKS", "CARS")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -149,9 +160,10 @@ class ProductApiIntegrationTest {
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(put("/api/products/" + id).header("Authorization", bearer(TestTokens.token(owner, "SELLER")))
-                .contentType(MediaType.APPLICATION_JSON).content(productJson("Renamed")))
+                .contentType(MediaType.APPLICATION_JSON).content(productJson("Renamed").replace("BOOKS", "SPORTS")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Renamed"));
+                .andExpect(jsonPath("$.name").value("Renamed"))
+                .andExpect(jsonPath("$.category").value("SPORTS"));
     }
 
     @Test
@@ -268,7 +280,8 @@ class ProductApiIntegrationTest {
     }
 
     private static String productJson(String name) {
-        return "{\"name\":\"" + name + "\",\"description\":\"A product\",\"price\":10.5,\"quantity\":2}";
+        return "{\"name\":\"" + name + "\",\"description\":\"A product\",\"price\":10.5,\"quantity\":2,"
+                + "\"category\":\"BOOKS\"}";
     }
 
     private static String bearer(String token) {

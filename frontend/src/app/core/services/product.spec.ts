@@ -1,12 +1,19 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { ProductRequest } from '../models/product';
 import { ProductService } from './product';
 
 describe('ProductService', () => {
   let service: ProductService;
   let http: HttpTestingController;
-  const body = { name: 'Lamp', description: 'LED', price: 20, quantity: 2 };
+  const body: ProductRequest = {
+    name: 'Lamp',
+    description: 'LED',
+    price: 20,
+    quantity: 2,
+    category: 'HOME',
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
