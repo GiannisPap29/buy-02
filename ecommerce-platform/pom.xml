@@ -57,6 +57,9 @@
         <sonar.issue.ignore.multicriteria>csrf</sonar.issue.ignore.multicriteria>
         <sonar.issue.ignore.multicriteria.csrf.ruleKey>java:S4502</sonar.issue.ignore.multicriteria.csrf.ruleKey>
         <sonar.issue.ignore.multicriteria.csrf.resourceKey>**/config/SecurityConfig.java</sonar.issue.ignore.multicriteria.csrf.resourceKey>
+        <!-- Reviewed exception: left out of the duplication check only. Services share no code (ADR-004), so each one has
+             its own copy of these classes. Every other SonarQube rule still applies to them. -->
+        <sonar.cpd.exclusions>**/config/SecurityConfig.java,**/security/JsonAuthErrorHandler.java,**/exception/GlobalExceptionHandler.java</sonar.cpd.exclusions>
     </properties>
 
     <dependencyManagement>

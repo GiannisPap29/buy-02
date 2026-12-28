@@ -67,12 +67,13 @@ Start SonarQube **before Jenkins**: Jenkins' agents join the network `buy-02-son
 
 ## Reviewed findings
 
-The first analysis (2026-12-02) was cleaned up to 0 issues. Two findings were kept on purpose:
+The first analysis (2026-12-02) was cleaned up to 0 issues. These findings were kept on purpose:
 
 | Finding | Why it stays |
 |---|---|
 | `java:S4502`, CSRF protection disabled (each service's `SecurityConfig`) | The APIs are stateless and accept only a JWT in the `Authorization` header, never a cookie. A forged cross-site request carries no credentials. The exception is in the root `pom.xml`, for `**/config/SecurityConfig.java` only |
 | About 12 % duplicated backend code | Services share no code by design (ADR-003, ADR-004), so classes such as `ErrorResponse` repeat. The gate still limits duplication in **new** code to 3 % |
+| Duplication in `SecurityConfig`, `JsonAuthErrorHandler` and `GlobalExceptionHandler` is not counted (agreed 2026-12-28) | Every service needs its own copy, so each new service would turn the gate red. The exception is `sonar.cpd.exclusions` in the root `pom.xml`, for these three classes only; all other rules still check them |
 
 Community Build analyses one branch per project, so other branches get their own `…-branch-<name>` project. Gateway and
 discovery have no tests and count as uncovered.

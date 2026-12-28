@@ -129,6 +129,6 @@ checkout; items copied into the order; `PENDING` → `CONFIRMED` → `SHIPPED` �
 - `discovery` has no tests; in `gateway` only the error handling is tested.
 - The first deploy of `order-service` has no `:stable` image to roll back to: if that deploy fails, the rollback builds
   order-service from the new code. From the second deploy on, rollback works as usual.
-- **SonarQube, to decide before phase 3 reaches `main`:** `order-service` repeats the security and error classes of the
-  other services (by design, ADR-004). The gate allows 3 % duplication in new code, so the build of `main` can go red.
-  Proposal: leave exactly those classes out of the duplication check (`sonar.cpd.exclusions`).
+- **SonarQube duplication:** the gate allows 3 % in new code. The security and error classes that every service repeats are
+  left out of that check (agreed 2026-12-28, [sonarqube/README.md](../sonarqube/README.md#reviewed-findings)); any other
+  copied code still counts.
