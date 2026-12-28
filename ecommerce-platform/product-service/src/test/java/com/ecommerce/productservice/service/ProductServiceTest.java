@@ -8,7 +8,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -35,23 +34,6 @@ class ProductServiceTest {
 
     @InjectMocks
     private ProductService productService;
-
-    @Test
-    void listWithoutUserIdReturnsAllProducts() {
-        List<Product> all = List.of(product("p1", "seller-1"), product("p2", "seller-2"));
-        when(productRepository.findAll()).thenReturn(all);
-
-        assertThat(productService.list(null)).isEqualTo(all);
-    }
-
-    @Test
-    void listWithUserIdReturnsOnlyThatSellersProducts() {
-        List<Product> own = List.of(product("p1", "seller-1"));
-        when(productRepository.findByUserId("seller-1")).thenReturn(own);
-
-        assertThat(productService.list("seller-1")).isEqualTo(own);
-        verify(productRepository, never()).findAll();
-    }
 
     @Test
     void getThrowsWhenProductDoesNotExist() {

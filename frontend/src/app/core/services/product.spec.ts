@@ -25,12 +25,25 @@ describe('ProductService', () => {
 
   afterEach(() => http.verify());
 
-  it('lists one seller’s products with ?userId=', () => {
+  it('sends only the filters that are set', () => {
+    service.search({ q: 'lamp', category: undefined, minPrice: 0 }).subscribe();
+    http.expectOne('/api/products?q=lamp&minPrice=0').flush({});
+  });
+
+  it('collects all pages of one seller’s products', () => {
     const lamp = { id: 'p1', ...body, userId: 's1', imageUrls: [] };
+    const chair = { ...lamp, id: 'p2' };
     let products: unknown;
     service.getProductsOf('s1').subscribe((result) => (products = result));
-    http.expectOne('/api/products?userId=s1').flush([lamp]);
-    expect(products).toEqual([lamp]);
+
+    http
+      .expectOne('/api/products?userId=s1&size=100')
+      .flush({ items: [lamp], page: 0, size: 100, total: 101 });
+    http
+      .expectOne('/api/products?userId=s1&size=100&page=1')
+      .flush({ items: [chair], page: 1, size: 100, total: 101 });
+
+    expect(products).toEqual([lamp, chair]);
   });
 
   it('creates, updates and deletes with POST, PUT and DELETE', () => {

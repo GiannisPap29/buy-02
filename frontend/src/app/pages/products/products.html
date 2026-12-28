@@ -6,15 +6,61 @@
       <p>Discover products offered by independent sellers.</p>
     </div>
 
-    @if (!loading() && products().length > 0) {
-      <span class="product-count">
-        {{ products().length }}
-        {{ products().length === 1 ? 'product' : 'products' }}
-      </span>
-    }
+    <span class="product-count" role="status">
+      @if (results(); as page) {
+        {{ page.total }} {{ page.total === 1 ? 'product' : 'products' }}
+      }
+    </span>
   </div>
 
-  @if (loading()) {
+  <form
+    class="filters motion-enter"
+    [formGroup]="filters"
+    (ngSubmit)="applyFilters()"
+    role="search"
+    aria-label="Search products"
+  >
+    <mat-form-field class="filter-keyword" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search</mat-label>
+      <mat-icon matIconPrefix aria-hidden="true">search</mat-icon>
+      <input matInput type="search" formControlName="q" maxlength="100" autocomplete="off" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Category</mat-label>
+      <select matNativeControl formControlName="category">
+        <option value="">All</option>
+        @for (category of categories; track category[0]) {
+          <option [value]="category[0]">{{ category[1] }}</option>
+        }
+      </select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Sort by</mat-label>
+      <select matNativeControl formControlName="sort">
+        @for (sort of sorts; track sort[0]) {
+          <option [value]="sort[0]">{{ sort[1] }}</option>
+        }
+      </select>
+    </mat-form-field>
+
+    <div class="filter-price" role="group" aria-labelledby="price-label">
+      <span id="price-label">
+        Price: {{ filters.controls.minPrice.value | currency: 'EUR' : 'symbol' : '1.0-0' }} –
+        {{ filters.controls.maxPrice.value | currency: 'EUR' : 'symbol' : '1.0-0'
+        }}{{ filters.controls.maxPrice.value === priceLimit ? '+' : '' }}
+      </span>
+      <mat-slider min="0" [max]="priceLimit" step="10">
+        <input matSliderStartThumb formControlName="minPrice" aria-label="Lowest price" />
+        <input matSliderEndThumb formControlName="maxPrice" aria-label="Highest price" />
+      </mat-slider>
+    </div>
+
+    <button class="clear-button" type="button" (click)="clearFilters()">Clear filters</button>
+  </form>
+
+  @if (loading() && !results()) {
     <div class="product-grid" aria-label="Loading products">
       @for (item of [1, 2, 3, 4, 5, 6]; track item) {
         <div class="product-card skeleton-card" aria-hidden="true">
@@ -32,17 +78,19 @@
       <span class="state-icon" aria-hidden="true">!</span>
       <h2>Something went wrong</h2>
       <p>{{ errorMessage() }}</p>
-      <button type="button" (click)="loadProducts()">Try again</button>
+      <button type="button" (click)="reload()">Try again</button>
     </div>
-  } @else if (products().length === 0) {
-    <div class="state-card motion-enter">
-      <span class="state-icon empty-icon" aria-hidden="true">◇</span>
-      <h2>No products yet</h2>
-      <p>The marketplace is waiting for its first product.</p>
-    </div>
-  } @else {
-    <div class="product-grid">
-      @for (product of products(); track product.id) {
+  } @else if (results(); as page) {
+    @if (page.items.length === 0) {
+      <div class="state-card motion-enter">
+        <span class="state-icon empty-icon" aria-hidden="true">◇</span>
+        <h2>No products found</h2>
+        <p>Try another word or fewer filters.</p>
+      </div>
+    }
+
+    <div class="product-grid" [class.refreshing]="loading()" [attr.aria-busy]="loading()">
+      @for (product of page.items; track product.id) {
         <article class="product-card motion-stagger" [style.--i]="$index">
           <div class="product-image">
             @if (product.imageUrls[0]; as imageUrl) {
@@ -61,7 +109,11 @@
           <div class="product-content">
             <span class="product-category">{{ categoryLabels[product.category] }}</span>
             <div class="product-header">
-              <h2>{{ product.name }}</h2>
+              <h2>
+                <a class="product-link" [routerLink]="['/products', product.id]">{{
+                  product.name
+                }}</a>
+              </h2>
               <strong>{{ product.price | currency: 'EUR' }}</strong>
             </div>
 
@@ -77,5 +129,17 @@
         </article>
       }
     </div>
+
+    @if (page.total > page.size) {
+      <mat-paginator
+        aria-label="Pages of products"
+        [length]="page.total"
+        [pageSize]="page.size"
+        [pageIndex]="page.page"
+        [hidePageSize]="true"
+        [showFirstLastButtons]="true"
+        (page)="goToPage($event)"
+      />
+    }
   }
 </section>

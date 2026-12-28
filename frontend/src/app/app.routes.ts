@@ -14,6 +14,14 @@ export const routes: Routes = [
     title: 'Products | Market',
   },
   {
+    path: 'products/:id',
+    loadComponent: () =>
+      import('./pages/product-details/product-details').then(
+        (component) => component.ProductDetails,
+      ),
+    title: 'Product | Market',
+  },
+  {
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/auth/login/login').then((component) => component.Login),

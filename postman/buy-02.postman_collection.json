@@ -308,7 +308,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                  "pm.test(\"one page of products\", () => { const p = pm.response.json(); pm.expect(p.items).to.be.an(\"array\"); pm.expect(p).to.include({ page: 0, size: 12 }); pm.expect(p.total).to.be.at.least(p.items.length); });"
                 ]
               }
             }
@@ -417,7 +417,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
-                  "const list = pm.response.json();",
+                  "const list = pm.response.json().items;",
                   "pm.test(\"only this seller's products\", () => list.forEach(p => pm.expect(p.userId).to.eql(pm.collectionVariables.get(\"sellerId\"))));",
                   "pm.test(\"contains the new product\", () => pm.expect(list.map(p => p.id)).to.include(pm.collectionVariables.get(\"productId\")));"
                 ]
@@ -440,6 +440,67 @@
                 {
                   "key": "userId",
                   "value": "{{sellerId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search products (public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test(\"part of a word finds the product\", () => pm.expect(page.items.map(p => p.id)).to.include(pm.collectionVariables.get(\"productId\")));",
+                  "pm.test(\"every product matches the filters\", () => page.items.forEach(p => { pm.expect(p.category).to.eql(\"HOME\"); pm.expect(p.price).to.be.within(10, 100); }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?q=des&category=HOME&minPrice=10&maxPrice=100&userId={{sellerId}}&sort=priceAsc&size=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "des"
+                },
+                {
+                  "key": "category",
+                  "value": "HOME"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "10"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "100"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{sellerId}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "priceAsc"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
                 }
               ]
             }
@@ -1269,6 +1330,50 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "400 Search with invalid filters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON error body with code BAD_REQUEST\", () => pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));",
+                  "pm.test(\"invalid filters listed\", () => pm.expect(pm.response.json().details).to.include.all.keys(\"priceRange\", \"sort\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?minPrice=50&maxPrice=10&sort=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "minPrice",
+                  "value": "50"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "name"
+                }
+              ]
             }
           }
         },

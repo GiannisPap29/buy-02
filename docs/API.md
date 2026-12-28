@@ -82,11 +82,29 @@ moment after an upload; clients don't send it (it's ignored in requests).
 
 | Method & path | Access | Result |
 |---|---|---|
-| `GET /api/products` | public | `200` list; optional `?userId={id}` = one seller's products (seller dashboard) |
+| `GET /api/products` | public | `200` one page of products, see *Search* below |
 | `GET /api/products/{id}` | public | `200`, or `404` if missing |
 | `POST /api/products` | SELLER | `201` (`imageUrls` empty); `userId` is taken from the token; publishes `PRODUCT_CREATED` |
 | `PUT /api/products/{id}` | SELLER, owner | `200` |
 | `DELETE /api/products/{id}` | SELLER, owner | `204`; publishes `PRODUCT_DELETED { productId }` to Kafka |
+
+**Search** ([ADR-024](DECISIONS.md#adr-024--product-search)): `GET /api/products?q=lamp&category=HOME&maxPrice=50&sort=priceAsc`
+
+```json
+{ "items": [], "page": 0, "size": 12, "total": 57 }
+```
+
+| Parameter | Meaning |
+|---|---|
+| `q` | every word must appear in the name or description, also as part of a longer word; ignores case; max 100 characters |
+| `category` | one category of the list; `OTHER` includes products saved without one |
+| `minPrice`, `maxPrice` | price range, both ends included |
+| `userId` | one seller's products |
+| `sort` | `newest` (default), `priceAsc`, `priceDesc` |
+| `page`, `size` | page number from 0; products per page, default 12, max 100 |
+
+All are optional and can be combined. An invalid value → `400` with the parameter in `details` (`priceRange` when
+`minPrice` > `maxPrice`). `total` counts every match.
 
 - Body: `{ name, description, price, quantity, category }`; an unknown category is a `400`. Validation in [DATA-MODEL.md](DATA-MODEL.md#product--product-service).
 - A CLIENT writing → `403`. A seller touching **another seller's** product → `404` (the brief: "404 when not

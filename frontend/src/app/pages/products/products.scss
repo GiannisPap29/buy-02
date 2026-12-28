@@ -41,6 +41,48 @@
   font-weight: 650;
 }
 
+// The count is announced when it changes, so the element is always there, also while empty
+.product-count:empty {
+  visibility: hidden;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-price {
+  display: grid;
+  padding-inline: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+
+  mat-slider {
+    width: calc(100% - 16px);
+  }
+}
+
+.clear-button {
+  grid-column: -2;
+  justify-self: end;
+  height: 44px;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-surface-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
@@ -48,6 +90,7 @@
 }
 
 .product-card {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -69,6 +112,41 @@
       }
     }
   }
+}
+
+// Old results while the new ones load
+.product-grid {
+  transition: opacity var(--motion-base) var(--ease-standard);
+
+  &.refreshing {
+    opacity: 0.55;
+  }
+}
+
+// The whole card opens the product: the link covers it
+.product-link {
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid rgb(73 79 223 / 60%);
+      outline-offset: -3px;
+    }
+  }
+}
+
+mat-paginator {
+  margin-top: 2rem;
+  background: transparent;
 }
 
 .product-image {
@@ -273,6 +351,17 @@
 
   .skeleton {
     animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-keyword,
+  .filter-price {
+    grid-column: 1 / -1;
   }
 }
 

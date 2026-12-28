@@ -5,23 +5,27 @@ The plan for buy-02 and where it stands. **New session? Read this file first**, 
 
 Legend: ✅ done · 🟡 in progress · ❌ not started. **Agreed** = decided by the team. **Proposal** = ask before building.
 
-## Where we are (2026-12-27)
+## Where we are (2026-12-28)
 
-- Phase 1 is built, on the branch `error-format` (pull request #1, open). Jenkins was still building its last commit.
+- Phase 1 is built, on the branch `error-format` (pull request #1, open). Jenkins passed its code (`9526d0c`); the build
+  of the docs commit after it was aborted by a computer shutdown.
+- `main` is protected: a pull request needs a green `jenkins` check and the approval of the other team member.
 - **Next steps, in order:**
-  1. Pull request #1: check `jenkins` green, then merge. The deploy of `main` runs the Postman collection against the new
-     error format and `category` for the first time.
-  2. Turn on the protection of `main` (command in the [README](../README.md#how-changes-reach-main-review-process)).
-     `aandrik23` has joined the repository, so there is a second person to approve.
-  3. Start phase 2 on a new branch from the updated `main`.
+  1. `aandrik23` accepts the GitHub invitation (sent 2026-12-27, still pending on 2026-12-28). Until then nobody can
+     approve, so nothing can be merged. Check: `gh api repos/GiannisPap29/buy-02/invitations`.
+  2. Pull request #1: green check on the last commit, approval by `aandrik23`, merge. The deploy of `main` then runs the
+     Postman collection against the new error format and `category` for the first time.
+  3. Phase 2 is on the branch `product-search`, which starts from `error-format`: open its pull request after #1 is
+     merged.
+  4. Start phase 3 (cart).
 
 ## Phases
 
 | # | Phase | Requirements | Status |
 |---|---|---|---|
-| 0 | **Clean up:** docs, one name (`buy-02`), CI on the buy-02 GitHub repository | R2-CI | 🟡 only the protection of `main` is left |
+| 0 | **Clean up:** docs, one name (`buy-02`), CI on the buy-02 GitHub repository | R2-CI | ✅ |
 | 1 | **Foundations:** data model, error format, product `category` | R2-DB, R2-ERR | 🟡 built, pull request #1 open |
-| 2 | **Search** | R2-SRC, R2-FE-01 | ❌ design agreed |
+| 2 | **Search** | R2-SRC, R2-FE-01 | 🟡 built on `product-search`, not merged |
 | 3 | **Cart** | R2-CART, R2-FE-02 | ❌ data agreed |
 | 4 | **Checkout and orders** | R2-CHK, R2-ORD, R2-SEC, R2-FE-03…05 | ❌ data and rules agreed |
 | 5 | **Dashboards** | R2-PRO, R2-FE-06…07 | ❌ |
@@ -46,16 +50,15 @@ request.
 - Everything that reads the list changes in the same step: the product list, the seller pages (*My products*, *My
   images*) and Postman.
 
-**To build:**
+**Built (2026-12-28), branch `product-search`:**
 
-- [ ] product-service: query with filters, sort and page; indexes; 400 for invalid values (e.g. `minPrice` > `maxPrice`)
-- [ ] Product search page: keyword bar, category filter, price sliders, sort, pagination
-- [ ] Product details page (doesn't exist yet; the cart button goes there and on the cards)
-- [ ] Seller pages read pages; they must still reach all of a seller's products
+- [x] product-service: filters, sort, pages, indexes; 400 for invalid values. Keywords match parts of words (agreed
+      2026-12-28)
+- [x] Product search page; the filters are kept in the page URL
+- [x] Product details page `/products/:id`; the cart button goes there and on the cards in phase 3
+- [x] Seller pages read all pages of the seller's products
 
-**Proposals for details:** `sort` values `newest` (default), `priceAsc`, `priceDesc`; `size` default 12, max 100; "newest"
-uses the MongoDB id, which contains the creation time, so no new field is needed; the filters are kept in the page URL.
-Open: keyword matching with a MongoDB text index (fast, whole words) or "contains" (finds parts of words, slower).
+The price slider ends at €1000, which means "no upper limit".
 
 ### Phase 3 — Cart
 
@@ -119,5 +122,7 @@ checkout; items copied into the order; `PENDING` → `CONFIRMED` → `SHIPPED` �
 - **Integration tests on this machine:** `~/.docker/config.json` is not valid JSON, which breaks Testcontainers. Fix it
   with `echo '{}' > ~/.docker/config.json`, or see [DEVELOPMENT.md](DEVELOPMENT.md).
 - **Node.js:** the Angular CLI refuses 22.22.0 (the default here). 24.15.0 is installed with nvm: `nvm use 24.15.0`.
+- Shutting the computer down (or putting it to sleep) during a Jenkins build aborts the build and turns the GitHub check
+  red. Push a new commit to get a fresh build.
 - After start-up the gateway can answer 503 for about 30 s, until it sees every service in Eureka.
 - `discovery` has no tests; in `gateway` only the error handling is tested.

@@ -1,15 +1,15 @@
 package com.ecommerce.productservice.service;
 
 import com.ecommerce.productservice.dto.ProductRequest;
+import com.ecommerce.productservice.dto.ProductSearch;
 import com.ecommerce.productservice.event.ProductEventPublisher;
 import com.ecommerce.productservice.exception.ProductNotFoundException;
 import com.ecommerce.productservice.model.Product;
 import com.ecommerce.productservice.repository.ProductRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class ProductService {
@@ -24,9 +24,8 @@ public class ProductService {
         this.eventPublisher = eventPublisher;
     }
 
-    // All products, or only one seller's products when userId is given (seller dashboard)
-    public List<Product> list(String userId) {
-        return userId == null ? productRepository.findAll() : productRepository.findByUserId(userId);
+    public Page<Product> search(ProductSearch search) {
+        return productRepository.search(search);
     }
 
     public Product get(String id) {

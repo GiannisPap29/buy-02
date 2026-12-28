@@ -1,6 +1,7 @@
 package com.ecommerce.productservice.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -8,6 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Document(collection = "products")
+// Price filter and sort, alone and inside one category (ADR-024)
+@CompoundIndex(name = "price_id", def = "{'price': 1, '_id': 1}")
+@CompoundIndex(name = "category_price_id", def = "{'category': 1, 'price': 1, '_id': 1}")
 public class Product {
     @Id
     private String id;

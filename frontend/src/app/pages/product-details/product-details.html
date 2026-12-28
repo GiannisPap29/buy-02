@@ -1,0 +1,51 @@
+<section class="details-page">
+  <a class="back-link motion-enter" routerLink="/products">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    All products
+  </a>
+
+  @if (product(); as product) {
+    <article class="details-card motion-enter-delay">
+      <div class="gallery">
+        <div class="main-image">
+          @if (selectedImage(); as image) {
+            <img [src]="image" [alt]="product.name" />
+          } @else {
+            <span class="product-initial" aria-hidden="true">{{ product.name.charAt(0) }}</span>
+          }
+        </div>
+
+        @if (product.imageUrls.length > 1) {
+          <div class="thumbnails" role="group" aria-label="Product images">
+            @for (image of product.imageUrls; track image) {
+              <button
+                type="button"
+                [attr.aria-label]="'Show image ' + ($index + 1)"
+                [attr.aria-pressed]="image === selectedImage()"
+                (click)="selectedImage.set(image)"
+              >
+                <img [src]="image" alt="" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="details">
+        <span class="eyebrow">{{ categoryLabels[product.category] }}</span>
+        <h1>{{ product.name }}</h1>
+        <strong class="price">{{ product.price | currency: 'EUR' }}</strong>
+        <span class="stock" [class.out-of-stock]="product.quantity === 0">
+          {{ product.quantity > 0 ? product.quantity + ' in stock' : 'Out of stock' }}
+        </span>
+        @if (product.description) {
+          <p class="description">{{ product.description }}</p>
+        }
+      </div>
+    </article>
+  } @else if (errorMessage()) {
+    <p class="error-text" role="alert">{{ errorMessage() }}</p>
+  } @else {
+    <p class="state-text" aria-live="polite">Loading the product…</p>
+  }
+</section>

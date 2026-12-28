@@ -33,3 +33,24 @@ export interface ProductRequest {
   quantity: number;
   category: ProductCategory;
 }
+
+export type ProductSort = 'newest' | 'priceAsc' | 'priceDesc';
+
+// Query of GET /api/products (ADR-024): every filter is optional, page starts at 0
+export interface ProductSearch {
+  q?: string;
+  category?: ProductCategory;
+  minPrice?: number;
+  maxPrice?: number;
+  userId?: string;
+  sort?: ProductSort;
+  page?: number;
+  size?: number;
+}
+
+export interface ProductPage {
+  items: Product[];
+  page: number;
+  size: number;
+  total: number;
+}

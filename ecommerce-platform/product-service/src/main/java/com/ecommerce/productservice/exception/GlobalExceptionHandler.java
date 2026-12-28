@@ -23,12 +23,14 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // 400: @Valid failures, one message per invalid field
+    // 400: @Valid failures, one message per invalid field. A query parameter of the wrong type (?page=x) gets a fixed
+    // message, because the default one names Java classes.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException exception) {
         Map<String, String> errors = new LinkedHashMap<>();
         exception.getBindingResult().getFieldErrors()
-                .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+                .forEach(error -> errors.putIfAbsent(error.getField(),
+                        error.isBindingFailure() ? "has an invalid value" : error.getDefaultMessage()));
         return build(HttpStatus.BAD_REQUEST, "Validation failed", errors);
     }
 

@@ -146,8 +146,8 @@ class ProductApiIntegrationTest {
 
         mockMvc.perform(get("/api/products").param("userId", seller))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[*].userId", everyItem(is(seller))));
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.items[*].userId", everyItem(is(seller))));
     }
 
     @Test

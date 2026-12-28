@@ -30,7 +30,7 @@ Decisions are made one at a time and recorded here.
 | [021](#adr-021--code-review-and-approval) | Code review and approval | Accepted |
 | [022](#adr-022--notifications-and-ide-bonus) | Notifications and IDE (bonus) | Proposed |
 | [023](#adr-023--error-format) | Error format | Accepted |
-| [024](#adr-024--product-search) | Product search | Accepted, not built yet |
+| [024](#adr-024--product-search) | Product search | Accepted |
 
 ---
 
@@ -641,7 +641,7 @@ services.
 
 ## ADR-024 — Product search
 
-**Status: Accepted (2026-12-27), not built yet** (phase 2 in [ROADMAP.md](ROADMAP.md#phase-2--search)).
+**Status: Accepted (2026-12-27), keyword matching decided and built 2026-12-28.** Parameters: [API.md](API.md).
 
 **Context.** `GET /api/products` returns every product at once. The brief asks for keyword search, filters, sorting and
 pagination with efficient queries.
@@ -650,6 +650,11 @@ pagination with efficient queries.
 `category`, `minPrice`, `maxPrice` and `userId`, sorted by newest, price ascending or price descending. It stays public
 and in product-service.
 
+**Keyword matching** finds parts of words ("lam" finds "Desk lamp"), because people expect results while they type. It uses
+a case-insensitive regular expression with the text quoted. MongoDB can't use an index for that, so it checks every product
+left after the other filters: fine for a catalogue of this size. Seller, category and price have indexes. If the catalogue
+grows to where searches get slow, a MongoDB text index (whole words only) is the next step.
+
 **Consequence.** The response is no longer an array, so the frontend and Postman change in the same step.
 
-**Rejected.** Elasticsearch: optional in the brief, and one more server to run for a small catalogue.
+**Rejected.** A text index now: "lam" would find nothing. Elasticsearch: optional in the brief, and one more server to run for a small catalogue.

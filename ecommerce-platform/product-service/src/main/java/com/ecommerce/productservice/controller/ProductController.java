@@ -1,7 +1,9 @@
 package com.ecommerce.productservice.controller;
 
+import com.ecommerce.productservice.dto.ProductPageResponse;
 import com.ecommerce.productservice.dto.ProductRequest;
 import com.ecommerce.productservice.dto.ProductResponse;
+import com.ecommerce.productservice.dto.ProductSearch;
 import com.ecommerce.productservice.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -9,8 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 // Reads are public; writes need a SELLER token (SecurityConfig). The owner is always the token's "sub".
 @RestController
@@ -23,8 +23,8 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ProductResponse>> list(@RequestParam(required = false) String userId) {
-        return ResponseEntity.ok(productService.list(userId).stream().map(ProductResponse::from).toList());
+    public ResponseEntity<ProductPageResponse> search(@Valid @ModelAttribute ProductSearch search) {
+        return ResponseEntity.ok(ProductPageResponse.from(productService.search(search)));
     }
 
     @GetMapping("/{id}")
