@@ -114,6 +114,39 @@ All are optional and can be combined. An invalid value → `400` with the parame
 
 ---
 
+## order-service (port 8084)
+
+Database `orders_db` (`ORDERS_MONGODB_URI`). Every path needs the token of a **CLIENT**: no token → `401`, a SELLER → `403`.
+
+| Method & path | Body | Result |
+|---|---|---|
+| `GET /api/cart` | – | `200` the cart; empty when nothing was added yet |
+| `POST /api/cart/items` | `{ productId, quantity }` | `200`; a product already in the cart gets `quantity` more |
+| `PUT /api/cart/items/{productId}` | `{ quantity }` | `200`; sets the quantity; `404` if the product isn't in the cart |
+| `DELETE /api/cart/items/{productId}` | – | `200`, also when the product wasn't in the cart |
+
+Every answer is the whole cart:
+
+```json
+{
+  "items": [
+    { "productId": "…", "name": "Desk lamp", "price": 19.99, "imageUrl": "/api/media/images/…", "stock": 5,
+      "quantity": 2, "subtotal": 39.98 }
+  ],
+  "total": 39.98
+}
+```
+
+- Name, price, image and stock are read from product-service on every request. `stock` can be lower than `quantity` when
+  others bought the product meanwhile. A product deleted by its seller stays in the list with `name`, `price` and
+  `subtotal` null and `stock` 0, until the client removes it.
+- `quantity` is 1 to 1000. More than the stock → `409` ("Only 5 in stock"). At most 50 different products → `409`.
+- The cart reserves nothing.
+- Unknown product → `404`; product-service unreachable → `503`.
+- Gateway: route `/api/cart/**` → order-service.
+
+---
+
 ## media-service (port 8083)
 
 Database `media_db` (`MEDIA_MONGODB_URI`). Image files in Cloudflare R2 through the S3 API (`R2_*` in `.env`).

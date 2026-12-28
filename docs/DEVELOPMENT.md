@@ -27,19 +27,19 @@ The full list of services and ports (local and Docker, current and planned) is i
 [README → Services & ports](../README.md#services--ports).
 
 The main `docker-compose.yml` publishes no ports (only nginx on 443, later). For local runs, add
-`docker-compose.dev.yml`, which publishes MongoDB (27017 / 27018 / 27019), Kafka (9092), Eureka (8761) and the
+`docker-compose.dev.yml`, which publishes MongoDB (27017 / 27018 / 27019 / 27020), Kafka (9092), Eureka (8761) and the
 gateway (8080):
 
 ```bash
 # infrastructure only (services with ./mvnw spring-boot:run)
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mongo-users mongo-products mongo-media kafka
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mongo-users mongo-products mongo-media mongo-orders kafka
 
 # everything in Docker
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
 
 Inside Docker, compose builds the MongoDB URIs from `MONGO_ROOT_USERNAME` / `MONGO_ROOT_PASSWORD` (host
-`mongo-users`, `mongo-products`, `mongo-media`); the `*_MONGODB_URI` values in `.env` are only for local runs.
+`mongo-users`, `mongo-products`, `mongo-media`, `mongo-orders`); the `*_MONGODB_URI` values in `.env` are only for local runs.
 
 ## Build
 
@@ -93,10 +93,11 @@ openssl rand -base64 32       # generates a value for JWT_SECRET
 | Variable | Used by | Purpose |
 |---|---|---|
 | `JWT_SECRET` | gateway, all services | Signs (user-service) and validates (gateway, services) JWTs, HS256, ≥ 32 bytes |
-| `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD` | `docker-compose.yml` | Root user of the three MongoDB containers |
+| `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD` | `docker-compose.yml` | Root user of the four MongoDB containers |
 | `USERS_MONGODB_URI` | user-service | Connection string of `users_db` (must use the credentials above) |
 | `PRODUCTS_MONGODB_URI` | product-service | Connection string of `products_db` |
 | `MEDIA_MONGODB_URI` | media-service | Connection string of `media_db` |
+| `ORDERS_MONGODB_URI` | order-service | Connection string of `orders_db` |
 | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | media-service | Cloudflare R2 (S3 API); endpoint without the bucket name |
 | `KAFKA_BOOTSTRAP_SERVERS`, `EUREKA_URL`, `CORS_ALLOWED_ORIGINS`, `R2_REGION` | optional | Have local defaults; see `.env.example` |
 

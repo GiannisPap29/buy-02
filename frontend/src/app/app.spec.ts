@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
@@ -8,7 +9,7 @@ describe('App', () => {
   async function render(): Promise<HTMLElement> {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), provideHttpClient()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
@@ -49,5 +50,31 @@ describe('App', () => {
     expect(compiled.querySelector('.signout-button')).not.toBeNull();
     expect(compiled.querySelector('a[href="/profile"]')).not.toBeNull();
     expect(compiled.querySelector('a[href="/seller/media"]')).not.toBeNull();
+    expect(compiled.querySelector('a[href="/cart"]')).toBeNull();
+  });
+
+  it('shows clients how many items their cart holds', async () => {
+    localStorage.setItem(
+      'market.session',
+      JSON.stringify({
+        token: fakeJwt(3600),
+        userId: 'c1',
+        email: 'c@example.com',
+        role: 'CLIENT',
+      }),
+    );
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/cart')
+      .flush({ items: [{ quantity: 2 }, { quantity: 3 }], total: 50 });
+    await fixture.whenStable();
+
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/cart"]');
+    expect(link?.textContent).toContain('5');
   });
 });

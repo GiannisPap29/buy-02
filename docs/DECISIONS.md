@@ -31,6 +31,7 @@ Decisions are made one at a time and recorded here.
 | [022](#adr-022--notifications-and-ide-bonus) | Notifications and IDE (bonus) | Proposed |
 | [023](#adr-023--error-format) | Error format | Accepted |
 | [024](#adr-024--product-search) | Product search | Accepted |
+| [025](#adr-025--one-order-service) | One order-service | Accepted |
 
 ---
 
@@ -658,3 +659,24 @@ grows to where searches get slow, a MongoDB text index (whole words only) is the
 **Consequence.** The response is no longer an array, so the frontend and Postman change in the same step.
 
 **Rejected.** A text index now: "lam" would find nothing. Elasticsearch: optional in the brief, and one more server to run for a small catalogue.
+
+---
+
+## ADR-025 — One order-service
+
+**Status: Accepted (2026-12-28).** Paths: [API.md](API.md). Model: [DATA-MODEL.md](DATA-MODEL.md#cart--order-service).
+
+**Context.** buy-02 adds a cart, orders and statistics. They need a home among the services.
+
+**Decision.** One new `order-service` (port 8084) with its own database `mongo-orders` / `orders_db` (ADR-004) holds all
+three. It owns `/api/cart/**`, for clients only, and asks product-service over REST, found through Eureka, for names,
+prices and stock (ADR-006: the caller needs the answer right away).
+
+**Why.** Checkout turns a cart into orders, and statistics are calculated from orders: in one service that needs no calls
+between services. Each extra service also costs another JVM and MongoDB container on a 16 GB machine.
+
+**Consequences.** Showing a cart makes one request to product-service per product, so a cart holds at most 50 different
+products. If product-service is down, the cart answers 503 instead of showing old prices.
+
+**Rejected.** Separate cart, order and statistics services: more containers and calls, with nothing gained at this size.
+Carts and orders inside product-service: mixes two responsibilities in one database.

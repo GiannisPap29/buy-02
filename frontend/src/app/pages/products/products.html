@@ -120,10 +120,8 @@
             <p>{{ product.description }}</p>
 
             <div class="product-footer">
-              <span>
-                {{ product.quantity }}
-                {{ product.quantity === 1 ? 'item' : 'items' }} available
-              </span>
+              <span>{{ product.quantity }} available</span>
+              <app-add-to-cart class="card-action" [product]="product" />
             </div>
           </div>
         </article>

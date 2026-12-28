@@ -14,7 +14,7 @@ buy-02 is a school e-commerce project: Spring Boot microservices (`ecommerce-pla
 
 ## Architecture
 
-- Decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 … ADR-024). Follow them; changing one
+- Decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 … ADR-025). Follow them; changing one
   needs the user's agreement first.
 - The data model in [docs/DATA-MODEL.md](docs/DATA-MODEL.md) is agreed. buy-02 extends it; every new field or
   collection needs the user's agreement first.
@@ -62,5 +62,5 @@ buy-02 is a school e-commerce project: Spring Boot microservices (`ecommerce-pla
 ## Local testing notes
 
 - Use `mongo:8.2`: `mongo:8.0` doesn't start on Linux kernel 6.19+ (MongoDB bug SERVER-121912). The root
-  `docker-compose.yml` already uses 8.2 and publishes 27017 / 27018 / 27019, so throwaway test containers need
+  `docker-compose.yml` already uses 8.2 and publishes 27017 / 27018 / 27019 / 27020, so throwaway test containers need
   other ports.

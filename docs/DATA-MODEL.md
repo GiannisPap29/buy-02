@@ -1,7 +1,7 @@
 # Data Model
 
-User, Product and Media exist in code. Category, Cart and Order were agreed for buy-02 on 2026-12-27; Cart and Order are
-not built yet.
+User, Product, Media and Cart exist in code. Category, Cart and Order were agreed for buy-02 on 2026-12-27; Order is not
+built yet.
 
 ```mermaid
 classDiagram
@@ -135,11 +135,11 @@ owner of a legacy avatar from an unverified URL already stored on a profile.
 
 ## Cart — Order Service
 
-**Status: agreed (2026-12-27), not built yet.** One cart per client.
+**Status: agreed (2026-12-27), built 2026-12-28.** `carts` collection, one cart per client.
 
 | Field | Type |
 |---|---|
-| `userId` | String (the client) |
+| `userId` | String (the client); also the document's `_id`, so there can be only one |
 | `items[]` | `productId`, `quantity` |
 | `updatedAt` | Date |
 

@@ -12,6 +12,7 @@ import { BehaviorSubject, catchError, combineLatest, debounceTime, of, switchMap
 import { toApiError } from '../../core/http/api-error';
 import { CATEGORY_LABELS, ProductPage } from '../../core/models/product';
 import { ProductService } from '../../core/services/product';
+import { AddToCart } from '../../shared/add-to-cart/add-to-cart';
 import {
   filtersFrom,
   NO_FILTERS,
@@ -27,6 +28,7 @@ import {
 @Component({
   selector: 'app-products',
   imports: [
+    AddToCart,
     CurrencyPipe,
     NgOptimizedImage,
     ReactiveFormsModule,

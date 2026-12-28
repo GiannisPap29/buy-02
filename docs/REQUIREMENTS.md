@@ -11,7 +11,7 @@ From the [buy-02 brief](../buy-02.md). Legend: ✅ done · 🟡 partial · ❌ n
 | R2-DB-01 | Data model extended for carts, orders and profiles (MongoDB) | 🟡 agreed ([DATA-MODEL.md](DATA-MODEL.md)); product `category` built |
 | R2-SRC-01 | Search products by keyword (public, read-only) | ✅ |
 | R2-SRC-02 | Filters: category and price range; sort; pagination; efficient queries (indexes) | ✅ |
-| R2-CART-01 | Add products to the cart, change quantity, remove | ❌ |
+| R2-CART-01 | Add products to the cart, change quantity, remove | ✅ |
 | R2-CHK-01 | Create an order from the cart with **Pay on Delivery** | ❌ |
 | R2-ORD-01 | Clients and sellers list their orders, with search | ❌ |
 | R2-ORD-02 | Order details and status tracking | ❌ |
@@ -24,7 +24,7 @@ From the [buy-02 brief](../buy-02.md). Legend: ✅ done · 🟡 partial · ❌ n
 | ID | Requirement | Status |
 |---|---|---|
 | R2-FE-01 | Product search: keyword bar, category and price sliders, sort, pagination | ✅ |
-| R2-FE-02 | Cart: list, edit quantity, remove, subtotal and total | ❌ |
+| R2-FE-02 | Cart: list, edit quantity, remove, subtotal and total | ✅ |
 | R2-FE-03 | Checkout wizard: address → review → confirm "Pay on Delivery" | ❌ |
 | R2-FE-04 | Order list with search by status and date | ❌ |
 | R2-FE-05 | Order details with status timeline and totals | ❌ |

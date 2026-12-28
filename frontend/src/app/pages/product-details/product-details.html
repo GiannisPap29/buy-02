@@ -41,6 +41,7 @@
         @if (product.description) {
           <p class="description">{{ product.description }}</p>
         }
+        <app-add-to-cart [product]="product" />
       </div>
     </article>
   } @else if (errorMessage()) {

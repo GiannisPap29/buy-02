@@ -1,0 +1,11 @@
+@if (auth.role() !== 'SELLER') {
+  <button
+    type="button"
+    [disabled]="adding() || product().quantity === 0"
+    [attr.aria-label]="'Add ' + product().name + ' to cart'"
+    (click)="add()"
+  >
+    <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+    Add to cart
+  </button>
+}

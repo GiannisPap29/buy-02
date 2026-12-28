@@ -232,11 +232,22 @@ mat-paginator {
 }
 
 .product-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: 0.76rem;
   font-weight: 600;
+}
+
+// Above the link that covers the card
+.card-action {
+  position: relative;
+  z-index: 1;
 }
 
 .state-card {

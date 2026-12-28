@@ -38,7 +38,8 @@ In Docker only nginx publishes a port (**443**). The local ports apply when the 
 | user-service | Register, login, `GET/PUT /api/me` | 8081 |
 | product-service | Product CRUD | 8082 |
 | media-service | Image upload, serving, delete | 8083 |
-| mongo-users / mongo-products / mongo-media | One MongoDB per service | 27017 / 27018 / 27019 * |
+| order-service | The client's cart | 8084 |
+| mongo-users / mongo-products / mongo-media / mongo-orders | One MongoDB per service | 27017 / 27018 / 27019 / 27020 * |
 | kafka | Events between services | 9092 * |
 | nginx | HTTPS, serves the Angular app, forwards `/api/**` to the gateway | – (Docker: **443**) |
 | frontend | Angular app | 4200 (`ng serve`) |
@@ -49,7 +50,7 @@ In Docker only nginx publishes a port (**443**). The local ports apply when the 
 
 ```
 buy-02/
-├── docker-compose.yml        ← the app: 5 services, 3 MongoDB, Kafka, nginx
+├── docker-compose.yml        ← the app: 6 services, 4 MongoDB, Kafka, nginx
 ├── docker-compose.dev.yml    ← publishes extra ports for local development
 ├── .env.example              ← template for .env (secrets, git-ignored)
 ├── ecommerce-platform/       ← backend (Maven modules)
@@ -120,11 +121,11 @@ Needs JDK 21, Docker and Node.js **≥ 22.22.3** or **≥ 24.15**. In `.env`, th
 
 ```bash
 # databases and Kafka
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mongo-users mongo-products mongo-media kafka
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mongo-users mongo-products mongo-media mongo-orders kafka
 
 # services, each in its own terminal, discovery first
 cd ecommerce-platform
-./mvnw -f discovery/pom.xml spring-boot:run      # then user-service, product-service, media-service, gateway
+./mvnw -f discovery/pom.xml spring-boot:run      # then user-service, product-service, media-service, order-service, gateway
 
 # frontend: http://localhost:4200, /api goes to the gateway on :8080
 cd frontend && npm ci && npm start

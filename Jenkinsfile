@@ -158,7 +158,7 @@ pipeline {
             agent { label 'docker' }
             steps {
                 checkoutCode()
-                // The six images built from this repo, tagged with the build number (ADR-015)
+                // The seven images built from this repo, tagged with the build number (ADR-015)
                 withEnv(["IMAGE_TAG=${env.BUILD_NUMBER}"]) {
                     compose('build')
                 }
@@ -238,7 +238,7 @@ def checkoutCode() {
 
 // The images built from this repo (docker-compose.yml: image: <name>:${IMAGE_TAG:-latest})
 def appImages() {
-    return 'buy-02-discovery buy-02-gateway buy-02-user-service buy-02-product-service buy-02-media-service buy-02-nginx'
+    return 'buy-02-discovery buy-02-gateway buy-02-user-service buy-02-product-service buy-02-media-service buy-02-order-service buy-02-nginx'
 }
 
 // docker compose with the application's .env from the Jenkins credential "buy-02-env" (masked, deleted afterwards)
@@ -256,12 +256,14 @@ def stableBuild() {
     ''').trim()
 }
 
-// Waits until the gateway routes to all three services through nginx (https://localhost). A container can be healthy
-// ~30 s before the gateway sees it in Eureka (503 until then): main #10 failed its smoke test that way when only
+// Waits until the gateway routes to user-, product- and media-service through nginx (https://localhost). A container can
+// be healthy ~30 s before the gateway sees it in Eureka (503 until then): main #10 failed its smoke test that way when only
 // product-service was checked. "Ready" = the answer comes from the service itself:
 //   product-service  GET  /api/products                      -> 200
 //   media-service    GET  /api/media/images?productId=…      -> 200
 //   user-service     POST /api/auth/login with {} (invalid)  -> 400 (checked last: the login route is rate-limited)
+// order-service can't be checked here: every path of it needs a token, and without one the gateway answers itself. The
+// Postman collection waits for it before its first cart request.
 // Runs in a throw-away container on the host network: the agent itself can't reach the host's localhost.
 def waitForApp(int seconds) {
     sh """

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
+import { CartService } from '../../core/services/cart';
 import { ProductService } from '../../core/services/product';
 import { ProductDetails } from './product-details';
 
@@ -17,6 +18,7 @@ describe('ProductDetails', () => {
       providers: [
         provideRouter([]),
         { provide: ProductService, useValue: { getProduct } },
+        { provide: CartService, useValue: {} },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: 'p1' }) } },

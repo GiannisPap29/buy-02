@@ -15,9 +15,10 @@ Legend: ✅ done · 🟡 in progress · ❌ not started. **Agreed** = decided by
      approve, so nothing can be merged. Check: `gh api repos/GiannisPap29/buy-02/invitations`.
   2. Pull request #1: green check on the last commit, approval by `aandrik23`, merge. The deploy of `main` then runs the
      Postman collection against the new error format and `category` for the first time.
-  3. Phase 2 is on the branch `product-search`, which starts from `error-format`: open its pull request after #1 is
-     merged.
-  4. Start phase 3 (cart).
+  3. Phase 2 is on the branch `product-search`, which starts from `error-format` (Jenkins green): open its pull request
+     after #1 is merged.
+  4. Phase 3 is built on top of `product-search`: commit it on its own branch, pull request after phase 2 is merged.
+  5. Start phase 4 (checkout and orders): settle its proposals first.
 
 ## Phases
 
@@ -26,7 +27,7 @@ Legend: ✅ done · 🟡 in progress · ❌ not started. **Agreed** = decided by
 | 0 | **Clean up:** docs, one name (`buy-02`), CI on the buy-02 GitHub repository | R2-CI | ✅ |
 | 1 | **Foundations:** data model, error format, product `category` | R2-DB, R2-ERR | 🟡 built, pull request #1 open |
 | 2 | **Search** | R2-SRC, R2-FE-01 | 🟡 built on `product-search`, not merged |
-| 3 | **Cart** | R2-CART, R2-FE-02 | ❌ data agreed |
+| 3 | **Cart** | R2-CART, R2-FE-02 | 🟡 built, not merged |
 | 4 | **Checkout and orders** | R2-CHK, R2-ORD, R2-SEC, R2-FE-03…05 | ❌ data and rules agreed |
 | 5 | **Dashboards** | R2-PRO, R2-FE-06…07 | ❌ |
 | 6 | **Final checks and bonus** | R2-TST, R2-CI, R2-BON | ❌ |
@@ -65,16 +66,16 @@ The price slider ends at €1000, which means "no upper limit".
 **Agreed:** the Cart model ([DATA-MODEL.md](DATA-MODEL.md#cart--order-service)); only clients have a cart; prices and stock
 are read live from product-service.
 
-**Proposal:** one new `order-service` for cart, orders and statistics (port 8084, own database `mongo-orders`, dev port
-27020).
+**Agreed (2026-12-28):** one new `order-service` for cart, orders and statistics
+([ADR-025](DECISIONS.md#adr-025--one-order-service)).
 
-**To build:**
+**Built (2026-12-28):**
 
-- [ ] `order-service`: Maven module, Dockerfile, security, error handler, health check, like the other services
-- [ ] Wire it in: root `pom.xml`, `docker-compose.yml` and `docker-compose.dev.yml`, gateway routes, `.env.example`,
-      `Jenkinsfile` (`appImages()` and `waitForApp`)
-- [ ] Cart API: read, add, change quantity, remove; checks product and stock
-- [ ] Cart page: list, quantity, remove, subtotal and total; cart count in the navigation
+- [x] `order-service`: Maven module, Dockerfile, security, error handler, health check, like the other services
+- [x] Wired in: root `pom.xml`, Dockerfiles, both Compose files, gateway route, `.env.example`, `Jenkinsfile`
+- [x] Cart API: read, add, change quantity, remove; checks product and stock ([API.md](API.md))
+- [x] Cart page: list, quantity, remove, subtotal and total; cart count in the navigation
+- [x] *Add to cart* on the product cards and the product page; visitors sign in first, sellers don't see it
 
 ### Phase 4 — Checkout and orders
 
@@ -126,3 +127,8 @@ checkout; items copied into the order; `PENDING` → `CONFIRMED` → `SHIPPED` �
   red. Push a new commit to get a fresh build.
 - After start-up the gateway can answer 503 for about 30 s, until it sees every service in Eureka.
 - `discovery` has no tests; in `gateway` only the error handling is tested.
+- The first deploy of `order-service` has no `:stable` image to roll back to: if that deploy fails, the rollback builds
+  order-service from the new code. From the second deploy on, rollback works as usual.
+- **SonarQube, to decide before phase 3 reaches `main`:** `order-service` repeats the security and error classes of the
+  other services (by design, ADR-004). The gate allows 3 % duplication in new code, so the build of `main` can go red.
+  Proposal: leave exactly those classes out of the duplication check (`sonar.cpd.exclusions`).

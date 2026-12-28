@@ -1,4 +1,4 @@
-# Image tags (ADR-015): the six images built from this repo are tagged with IMAGE_TAG.
+# Image tags (ADR-015): the seven images built from this repo are tagged with IMAGE_TAG.
 #   docker compose up -d --build         -> tag "latest" (manual runs, unchanged)
 #   Jenkins: IMAGE_TAG=<build number>, after a passing smoke test also ":stable" (rollback target)
 services:
@@ -43,6 +43,22 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
     volumes:
       - mongo_media_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username $$MONGO_INITDB_ROOT_USERNAME --password $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" | grep 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  mongo-orders:
+    image: mongo:8.2
+    container_name: ecommerce-mongo-orders
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+    volumes:
+      - mongo_orders_data:/data/db
     healthcheck:
       test: ["CMD-SHELL", "mongosh --quiet --username $$MONGO_INITDB_ROOT_USERNAME --password $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" | grep 1"]
       interval: 10s
@@ -123,6 +139,8 @@ services:
       product-service:
         condition: service_healthy
       media-service:
+        condition: service_healthy
+      order-service:
         condition: service_healthy
 
   user-service:
@@ -212,6 +230,31 @@ services:
       product-service:
         condition: service_healthy
 
+  order-service:
+    build:
+      context: ./ecommerce-platform
+      dockerfile: order-service/Dockerfile
+    image: buy-02-order-service:${IMAGE_TAG:-latest}
+    container_name: ecommerce-order-service
+    restart: unless-stopped
+    environment:
+      EUREKA_URL: http://discovery:8761/eureka/
+      # Register with the container's IP: the default hostname (container id) isn't resolvable by other containers
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      ORDERS_MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}:${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}@mongo-orders:27017/orders_db?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    depends_on:
+      discovery:
+        condition: service_healthy
+      mongo-orders:
+        condition: service_healthy
+
   # ---- HTTPS entry point (ADR-008): the only published port ----
   nginx:
     # Builds the Angular app and serves it; context is the repo root (needs frontend/ and nginx/)
@@ -239,5 +282,6 @@ volumes:
   mongo_users_data:
   mongo_products_data:
   mongo_media_data:
+  mongo_orders_data:
   kafka_data:
   nginx_certs:

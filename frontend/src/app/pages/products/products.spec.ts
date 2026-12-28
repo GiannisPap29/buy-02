@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { Product, ProductPage } from '../../core/models/product';
+import { CartService } from '../../core/services/cart';
 import { ProductService } from '../../core/services/product';
 import { Products } from './products';
 
@@ -55,6 +56,7 @@ describe('Products', () => {
           { path: 'products/:id', component: Empty },
         ]),
         { provide: ProductService, useValue: { search } },
+        { provide: CartService, useValue: {} },
       ],
     });
   });

@@ -11,6 +11,17 @@
         <a routerLink="/seller/media" routerLinkActive="active"> My images </a>
       }
 
+      @if (auth.role() === 'CLIENT') {
+        <a class="cart-link" routerLink="/cart" routerLinkActive="active">
+          Cart
+          @if (cartCount() > 0) {
+            <span class="cart-count" [attr.aria-label]="cartCount() + ' in the cart'">{{
+              cartCount()
+            }}</span>
+          }
+        </a>
+      }
+
       @if (auth.currentSession(); as session) {
         <a routerLink="/profile" routerLinkActive="active"> Profile </a>
 

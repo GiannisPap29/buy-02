@@ -10,5 +10,6 @@ the [root README](../README.md).
 | `user-service` | Spring Boot service | 8081 |
 | `product-service` | Spring Boot service | 8082 |
 | `media-service` | Spring Boot service | 8083 |
+| `order-service` | Spring Boot service | 8084 |
 
 Build and run instructions: [docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md).

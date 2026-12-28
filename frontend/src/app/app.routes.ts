@@ -34,6 +34,13 @@ export const routes: Routes = [
       import('./pages/auth/register/register').then((component) => component.Register),
     title: 'Create account | Market',
   },
+  // Only clients have a cart (R2-FE-02)
+  {
+    path: 'cart',
+    canActivate: [roleGuard('CLIENT')],
+    loadComponent: () => import('./pages/cart/cart').then((component) => component.Cart),
+    title: 'Cart | Market',
+  },
   // Seller dashboard (R-FE-04): sellers only; others go to sign-in or back to the products
   {
     path: 'seller/products',

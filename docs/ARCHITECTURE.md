@@ -15,33 +15,38 @@ flowchart LR
     US["user-service<br/>:8081"]
     PS["product-service<br/>:8082"]
     MS["media-service<br/>:8083"]
+    OS["order-service<br/>:8084"]
     MU[("mongo-users<br/>:27017")]
     MP[("mongo-products<br/>:27018")]
     MM[("mongo-media<br/>:27019")]
+    MO[("mongo-orders<br/>:27020")]
     K{{"Kafka :9092<br/>(optional locally)"}}
     R2[("Cloudflare R2")]
     Client --> GW
-    GW --> US & PS & MS
+    GW --> US & PS & MS & OS
     US --> MU
     PS --> MP
     MS --> MM
+    OS --> MO
     MS --> R2
     MS -- "owner check" --> PS
+    OS -- "price and stock" --> PS
     US -- "avatar ownership: forwarded JWT" --> MS
     PS -- "PRODUCT_CREATED / PRODUCT_DELETED" --> K
     MS -- "IMAGE_UPLOADED / IMAGE_DELETED" --> K
     K --> MS & PS
-    US & PS & MS & GW -. registers .-> DS
+    US & PS & MS & OS & GW -. registers .-> DS
 ```
 
 | Module | What it does today | Known issues |
 |---|---|---|
 | `discovery` | Eureka server on port 8761 | – |
-| `gateway` | Port 8080. Validates JWTs (Spring OAuth2 resource server, HS256, secret from `JWT_SECRET`); public `/api/auth/**` and `/actuator/health`; routes `/api/auth/**`, `/api/me` → `lb://user-service` `/api/products/**` (public `GET`) → `lb://product-service` and `/api/media/**` (public `GET` of images) → `lb://media-service`; CORS for the Angular dev server (`CORS_ALLOWED_ORIGINS`); JSON 401/403; Eureka from `EUREKA_URL` | – |
+| `gateway` | Port 8080. Validates JWTs (Spring OAuth2 resource server, HS256, secret from `JWT_SECRET`); public `/api/auth/**` and `/actuator/health`; routes `/api/auth/**`, `/api/me` → `lb://user-service` `/api/products/**` (public `GET`) → `lb://product-service` and `/api/media/**` (public `GET` of images) → `lb://media-service`, `/api/cart/**` → `lb://order-service`; CORS for the Angular dev server (`CORS_ALLOWED_ORIGINS`); JSON 401/403; Eureka from `EUREKA_URL` | – |
 | `user-service` | Port 8081. `POST /api/auth/register`, `POST /api/auth/login`, `GET/PUT /api/me`; BCrypt hashing; unique email index; `JwtService` creates tokens (`sub` = userId, claims `email` and `role`, 24 h); validates JWTs; JSON errors, including 401/403 from the security filters | – |
 | `product-service` | Port 8082. Product CRUD (public reads, SELLER writes, owner-only update/delete); publishes `PRODUCT_CREATED` and `PRODUCT_DELETED`; keeps `imageUrls` from `IMAGE_UPLOADED` / `IMAGE_DELETED` | – |
 | `media-service` | Port 8083. Image upload/serve/delete, ADR-011 validation, files in Cloudflare R2; publishes `IMAGE_UPLOADED` / `IMAGE_DELETED`; consumes `PRODUCT_DELETED` and `PRODUCT_CREATED` (audit) | – |
-| `docker-compose.yml` (root) | The 5 services, `mongo-users`, `mongo-products`, `mongo-media` (`mongo:8.2`), `kafka` (KRaft), `nginx` (HTTPS :443, the only published port, serves the Angular build; `docker-compose.dev.yml` publishes more for local runs) | gateway may return 503 for ~30 s after start-up (Eureka caches) |
+| `order-service` | Port 8084. The client's cart (CLIENT only); reads names, prices and stock live from product-service | – |
+| `docker-compose.yml` (root) | The 6 services, `mongo-users`, `mongo-products`, `mongo-media`, `mongo-orders` (`mongo:8.2`), `kafka` (KRaft), `nginx` (HTTPS :443, the only published port, serves the Angular build; `docker-compose.dev.yml` publishes more for local runs) | gateway may return 503 for ~30 s after start-up (Eureka caches) |
 | `ecommerce-platform/pom.xml` | Parent + aggregator (ADR-002) | Defines all versions once; `mvn package` builds every module |
 
 ---
@@ -60,27 +65,31 @@ flowchart LR
         US["user-service"]
         PS["product-service"]
         MS["media-service"]
+        OS["order-service"]
         MU[("mongo-users")]
         MP[("mongo-products")]
         MM[("mongo-media")]
+        MO[("mongo-orders")]
         K{{"kafka"}}
     end
     R2[("Cloudflare R2<br/>image files")]
 
     Browser == "HTTPS (only published port)" ==> NG
     NG -- "/api/**" --> GW
-    GW --> US & PS & MS
+    GW --> US & PS & MS & OS
     US --> MU
     PS --> MP
     MS --> MM
+    OS --> MO
     MS --> R2
     MS -- "REST: who owns product X?" --> PS
+    OS -- "REST: price and stock" --> PS
     US -- "REST: validate avatar with seller JWT" --> MS
     PS -- "PRODUCT_CREATED / PRODUCT_DELETED" --> K
     K -- "PRODUCT_CREATED / PRODUCT_DELETED" --> MS
     MS -- "IMAGE_UPLOADED / IMAGE_DELETED" --> K
     K -- "IMAGE_UPLOADED / IMAGE_DELETED" --> PS
-    GW & US & PS & MS -. register / lookup .-> DS
+    GW & US & PS & MS & OS -. register / lookup .-> DS
 ```
 
 ### 2.2 Services
@@ -92,6 +101,7 @@ flowchart LR
 | `user-service` | Register, login (issues the JWT), `GET/PUT /api/me` (avatar URL) | `mongo-users` | ADR-003 |
 | `product-service` | Product CRUD; seller-only writes, owner-only update and delete; publishes `PRODUCT_CREATED` / `PRODUCT_DELETED`; `imageUrls` from image events | `mongo-products` | ADR-006 |
 | `media-service` | Image upload, serving and delete (product images and avatars); validation; files in R2 | `mongo-media` | ADR-005, ADR-011 |
+| `order-service` | Cart; later orders and statistics | `mongo-orders` | ADR-025 |
 
 Data model: [DATA-MODEL.md](DATA-MODEL.md). API paths: [ADR-007](DECISIONS.md#adr-007--api-path-convention).
 
@@ -106,11 +116,13 @@ Data model: [DATA-MODEL.md](DATA-MODEL.md). API paths: [ADR-007](DECISIONS.md#ad
 | 3 | `user-service` | users, auth, profile | – |
 | 4 | `product-service` | products | – |
 | 5 | `media-service` | images (files stored in Cloudflare R2, outside Docker) | – |
-| 6 | `mongo-users` | database of user-service ([ADR-004](DECISIONS.md#adr-004--database-per-service)) | – |
-| 7 | `mongo-products` | database of product-service | – |
-| 8 | `mongo-media` | database of media-service | – |
-| 9 | `kafka` | single broker, KRaft mode ([ADR-006](DECISIONS.md#adr-006--asynchronous-events-kafka)) | – |
-| 10 | `frontend` | nginx: serves Angular and forwards `/api/**` to the gateway; HTTPS ([ADR-008](DECISIONS.md#adr-008--https)) | **443** |
+| 6 | `order-service` | cart | – |
+| 7 | `mongo-users` | database of user-service ([ADR-004](DECISIONS.md#adr-004--database-per-service)) | – |
+| 8 | `mongo-products` | database of product-service | – |
+| 9 | `mongo-media` | database of media-service | – |
+| 10 | `mongo-orders` | database of order-service | – |
+| 11 | `kafka` | single broker, KRaft mode ([ADR-006](DECISIONS.md#adr-006--asynchronous-events-kafka)) | – |
+| 12 | `frontend` | nginx: serves Angular and forwards `/api/**` to the gateway; HTTPS ([ADR-008](DECISIONS.md#adr-008--https)) | **443** |
 
 ### 2.4 Communication
 
@@ -119,6 +131,7 @@ Data model: [DATA-MODEL.md](DATA-MODEL.md). API paths: [ADR-007](DECISIONS.md#ad
 | HTTPS | Browser → nginx | every page and API call |
 | HTTP (private network) | nginx → gateway → services | `/api/products` → product-service |
 | REST (via Eureka) | media-service → product-service | ownership check before uploading or deleting a product image |
+| REST (via Eureka) | order-service → product-service | names, prices and stock for the cart; 503 when product-service is down |
 | REST (via Eureka) | user-service → media-service | validate avatar existence, type and uploader before profile update; forwards the seller's JWT; fails closed with 404/503 |
 | Kafka event | product-service → media-service | `PRODUCT_DELETED` → delete that product's images; `PRODUCT_CREATED` → audit log |
 | Kafka event | media-service → product-service | `IMAGE_UPLOADED` / `IMAGE_DELETED` → add / remove the URL in `Product.imageUrls` |

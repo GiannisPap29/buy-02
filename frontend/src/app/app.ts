@@ -3,6 +3,7 @@ import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/services/auth';
+import { CartService } from './core/services/cart';
 
 @Component({
   selector: 'app-root',
@@ -12,6 +13,7 @@ import { AuthService } from './core/services/auth';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  protected readonly cartCount = inject(CartService).count;
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 

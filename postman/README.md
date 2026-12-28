@@ -27,7 +27,8 @@ need (`sellerToken`, `clientToken`, `productId`, `mediaId`, …) in collection v
 | 2. Products | Public list/get, create, the seller's own list (`?userId=`), update |
 | 3. Media | Upload a product image and an avatar, serve (cache headers, ETag), list, set the avatar, delete; the product lists its `imageUrls` (Kafka `IMAGE_UPLOADED` / `IMAGE_DELETED`) |
 | 4. Errors & security | 400 / 401 / 403 / 404 / 409 cases, all with a JSON error body |
-| 5. Delete product | Deleting a product removes its images (Kafka `PRODUCT_DELETED`) |
+| 5. Cart | The client's cart: add, change quantity, remove; 400 / 401 / 403 / 404 / 409 cases |
+| 6. Delete product | Deleting a product removes its images (Kafka `PRODUCT_DELETED`) |
 
 - Every run registers new users (`seller-<time>@example.com`), so it can be run again without conflicts.
 - The test password is the collection variable `password`; it is a test value, not a secret. Tokens are only kept

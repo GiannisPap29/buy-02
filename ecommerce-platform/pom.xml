@@ -31,6 +31,7 @@
         <module>user-service</module>
         <module>product-service</module>
         <module>media-service</module>
+        <module>order-service</module>
     </modules>
 
     <!-- All versions are defined here, once. Modules declare dependencies without versions. -->

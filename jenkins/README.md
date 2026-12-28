@@ -132,7 +132,8 @@ single-user Linux machine); otherwise run `chmod 644 .env`.
 - **Start order:** SonarQube → Jenkins → GitHub runner; each joins the previous one's Docker network.
 - A container can be healthy about 30 s before the gateway sees it in Eureka. The pipeline therefore waits for
   user-, product- and media-service through the gateway before the smoke test (`waitForApp` in the `Jenkinsfile`).
-  A new service has to be added there and in `appImages()`.
+  order-service can't be checked there, because all its paths need a token: the first cart request of the Postman
+  collection waits for it instead. A new service has to be added in one of the two places and in `appImages()`.
 - Keep a test branch on GitHub until Jenkins has built it (it scans every 2 minutes), and keep the machine awake during
   a build.
 - Jenkins' deployment and a manual `docker compose up` share container names and port 443: run only one of them.

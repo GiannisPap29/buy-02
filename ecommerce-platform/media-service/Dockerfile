@@ -12,6 +12,7 @@ COPY gateway/pom.xml gateway/
 COPY user-service/pom.xml user-service/
 COPY product-service/pom.xml product-service/
 COPY media-service/pom.xml media-service/
+COPY order-service/pom.xml order-service/
 
 COPY media-service/src media-service/src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q -pl media-service -am package -DskipTests

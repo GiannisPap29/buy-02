@@ -6,11 +6,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toApiError } from '../../core/http/api-error';
 import { CATEGORY_LABELS, Product } from '../../core/models/product';
 import { ProductService } from '../../core/services/product';
+import { AddToCart } from '../../shared/add-to-cart/add-to-cart';
 
 // One product with all its images (/products/:id), public
 @Component({
   selector: 'app-product-details',
-  imports: [CurrencyPipe, MatIconModule, RouterLink],
+  imports: [AddToCart, CurrencyPipe, MatIconModule, RouterLink],
   templateUrl: './product-details.html',
   styleUrl: './product-details.scss',
 })
