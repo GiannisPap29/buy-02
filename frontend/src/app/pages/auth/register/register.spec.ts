@@ -84,7 +84,7 @@ describe('Register', () => {
         () =>
           new HttpErrorResponse({
             status: 409,
-            error: { status: 409, message: 'Email already exists' },
+            error: { code: 'CONFLICT', message: 'Email already exists' },
           }),
       ),
     );

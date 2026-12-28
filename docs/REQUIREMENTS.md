@@ -8,7 +8,7 @@ From the [buy-02 brief](../buy-02.md). Legend: ✅ done · 🟡 partial · ❌ n
 
 | ID | Requirement | Status |
 |---|---|---|
-| R2-DB-01 | Data model extended for carts, orders and profiles (MongoDB) | ❌ |
+| R2-DB-01 | Data model extended for carts, orders and profiles (MongoDB) | 🟡 agreed ([DATA-MODEL.md](DATA-MODEL.md)); product `category` built |
 | R2-SRC-01 | Search products by keyword (public, read-only) | ❌ |
 | R2-SRC-02 | Filters: category and price range; sort; pagination; efficient queries (indexes) | ❌ |
 | R2-CART-01 | Add products to the cart, change quantity, remove | ❌ |
@@ -37,7 +37,7 @@ From the [buy-02 brief](../buy-02.md). Legend: ✅ done · 🟡 partial · ❌ n
 
 | ID | Requirement | Status |
 |---|---|---|
-| R2-ERR-01 | One error format everywhere: `{ code, message, details }` | ❌ today `{ status, message, errors, timestamp }` |
+| R2-ERR-01 | One error format everywhere: `{ code, message, details }` | ✅ services, gateway and nginx (ADR-023) |
 | R2-ERR-02 | 400, 401/403, 404, 409; no unhandled 5xx | 🟡 done for the existing services |
 | R2-SEC-01 | Every change needs sign-in; public endpoints only read | 🟡 done for the existing services |
 | R2-SEC-02 | Server-side checks: client or seller, order ownership, allowed status changes | ❌ |

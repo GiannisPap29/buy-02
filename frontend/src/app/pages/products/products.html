@@ -59,6 +59,7 @@
           </div>
 
           <div class="product-content">
+            <span class="product-category">{{ categoryLabels[product.category] }}</span>
             <div class="product-header">
               <h2>{{ product.name }}</h2>
               <strong>{{ product.price | currency: 'EUR' }}</strong>

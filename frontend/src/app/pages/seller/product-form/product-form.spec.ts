@@ -38,6 +38,12 @@ describe('ProductForm', () => {
     input.dispatchEvent(new Event('input'));
   }
 
+  function chooseCategory(value: string): void {
+    const select = element.querySelector<HTMLSelectElement>('select[formControlName="category"]')!;
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+  }
+
   function submit(): void {
     element.querySelector('form')!.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
@@ -54,6 +60,7 @@ describe('ProductForm', () => {
 
     expect(service.create).not.toHaveBeenCalled();
     expect(element.textContent).toContain('Name is required');
+    expect(element.textContent).toContain('Category is required');
     expect(element.textContent).toContain('Price must be greater than 0');
     expect(element.textContent).toContain("Quantity can't be negative");
   });
@@ -67,6 +74,7 @@ describe('ProductForm', () => {
     type('textarea[formControlName="description"]', 'LED lamp');
     type('input[formControlName="price"]', '19.99');
     type('input[formControlName="quantity"]', '3');
+    chooseCategory('HOME');
     submit();
 
     expect(service.create).toHaveBeenCalledWith({
@@ -74,6 +82,7 @@ describe('ProductForm', () => {
       description: 'LED lamp',
       price: 19.99,
       quantity: 3,
+      category: 'HOME',
     });
     expect(navigate).toHaveBeenCalledWith(['/seller/products', 'p1', 'edit']);
   });
@@ -86,6 +95,7 @@ describe('ProductForm', () => {
         description: null,
         price: 20,
         quantity: 2,
+        category: 'BOOKS',
         userId: 's1',
         imageUrls: [],
       }),
@@ -105,6 +115,7 @@ describe('ProductForm', () => {
       description: '',
       price: 25,
       quantity: 2,
+      category: 'BOOKS',
     });
     expect(navigate).toHaveBeenCalledWith('/seller/products');
   });

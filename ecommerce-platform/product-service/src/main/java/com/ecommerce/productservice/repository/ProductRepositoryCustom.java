@@ -8,7 +8,7 @@ import java.util.Optional;
 // so neither side rewrites the whole document (that could drop an image URL added in between).
 public interface ProductRepositoryCustom {
 
-    // Writes name, description, price and quantity only; empty if the product is gone
+    // Writes name, description, price, quantity and category only; empty if the product is gone
     Optional<Product> updateDetails(Product product);
 
     // $addToSet / $pull on imageUrls; false if no product has that id

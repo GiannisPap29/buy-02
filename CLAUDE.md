@@ -14,12 +14,13 @@ buy-02 is a school e-commerce project: Spring Boot microservices (`ecommerce-pla
 
 ## Architecture
 
-- Decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 … ADR-022). Follow them; changing one
+- Decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 … ADR-024). Follow them; changing one
   needs the user's agreement first.
 - The data model in [docs/DATA-MODEL.md](docs/DATA-MODEL.md) is agreed. buy-02 extends it; every new field or
   collection needs the user's agreement first.
-- Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md). Phases and open decisions:
-  [docs/ROADMAP.md](docs/ROADMAP.md).
+- Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
+- **The plan is [docs/ROADMAP.md](docs/ROADMAP.md): read it first in a new session.** It says what is done, what comes
+  next, and what is agreed or still a proposal. Update it when any of that changes.
 - API paths start with `/api` and are owned by each service (ADR-007).
 
 ## Code

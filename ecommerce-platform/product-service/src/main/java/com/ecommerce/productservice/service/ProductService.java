@@ -81,5 +81,6 @@ public class ProductService {
         product.setDescription(request.getDescription() == null ? null : request.getDescription().trim());
         product.setPrice(request.getPrice());
         product.setQuantity(request.getQuantity());
+        product.setCategory(request.getCategory());
     }
 }

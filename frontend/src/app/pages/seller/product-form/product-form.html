@@ -52,6 +52,21 @@
           }
         </mat-form-field>
 
+        <mat-form-field appearance="outline">
+          <mat-label>Category</mat-label>
+          <select matNativeControl formControlName="category">
+            <option value=""></option>
+            @for (category of categories; track category[0]) {
+              <option [value]="category[0]">{{ category[1] }}</option>
+            }
+          </select>
+          @if (form.controls.category.hasError('required')) {
+            <mat-error>Category is required</mat-error>
+          } @else if (form.controls.category.hasError('server')) {
+            <mat-error>{{ form.controls.category.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
         <div class="form-row">
           <mat-form-field appearance="outline">
             <mat-label>Price</mat-label>

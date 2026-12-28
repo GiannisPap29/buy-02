@@ -85,7 +85,7 @@ describe('ProductImages', () => {
         () =>
           new HttpErrorResponse({
             status: 400,
-            error: { status: 400, message: 'File content is not a valid PNG image' },
+            error: { code: 'BAD_REQUEST', message: 'File content is not a valid PNG image' },
           }),
       ),
     );

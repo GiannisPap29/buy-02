@@ -62,7 +62,7 @@ describe('authInterceptor', () => {
     http.get('/api/me').subscribe({ error: () => undefined });
     backend
       .expectOne('/api/me')
-      .flush({ status: 401 }, { status: 401, statusText: 'Unauthorized' });
+      .flush({ code: 'UNAUTHORIZED' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(auth.isSignedIn()).toBe(false);
     expect(snackOpen).toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe('authInterceptor', () => {
     http.post('/api/products', {}).subscribe({ error: () => undefined });
     backend
       .expectOne('/api/products')
-      .flush({ status: 403 }, { status: 403, statusText: 'Forbidden' });
+      .flush({ code: 'FORBIDDEN' }, { status: 403, statusText: 'Forbidden' });
 
     expect(auth.isSignedIn()).toBe(true);
     expect(snackOpen).toHaveBeenCalledWith(

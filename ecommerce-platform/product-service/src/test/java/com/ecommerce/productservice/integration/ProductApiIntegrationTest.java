@@ -77,14 +77,14 @@ class ProductApiIntegrationTest {
     void unknownProductReturns404Json() throws Exception {
         mockMvc.perform(get("/api/products/does-not-exist"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
     @Test
     void createWithoutTokenReturns401Json() throws Exception {
         mockMvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content(productJson("Lamp")))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401));
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
     }
 
     @Test
@@ -99,7 +99,7 @@ class ProductApiIntegrationTest {
         mockMvc.perform(post("/api/products").header("Authorization", bearer(TestTokens.token("c1", "CLIENT")))
                 .contentType(MediaType.APPLICATION_JSON).content(productJson("Lamp")))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.status").value(403));
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
     @Test
@@ -108,11 +108,13 @@ class ProductApiIntegrationTest {
 
         mockMvc.perform(post("/api/products").header("Authorization", bearer(TestTokens.token(seller, "SELLER")))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Lamp\",\"price\":19.99,\"quantity\":3,\"userId\":\"someone-else\"}"))
+                .content(
+                        "{\"name\":\"Lamp\",\"price\":19.99,\"quantity\":3,\"category\":\"HOME\",\"userId\":\"someone-else\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNotEmpty())
                 .andExpect(jsonPath("$.userId").value(seller))
-                .andExpect(jsonPath("$.price").value(19.99));
+                .andExpect(jsonPath("$.price").value(19.99))
+                .andExpect(jsonPath("$.category").value("HOME"));
     }
 
     @Test
@@ -121,9 +123,18 @@ class ProductApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\" \",\"price\":0,\"quantity\":-1}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.name").exists())
-                .andExpect(jsonPath("$.errors.price").exists())
-                .andExpect(jsonPath("$.errors.quantity").exists());
+                .andExpect(jsonPath("$.details.name").exists())
+                .andExpect(jsonPath("$.details.price").exists())
+                .andExpect(jsonPath("$.details.quantity").exists())
+                .andExpect(jsonPath("$.details.category").exists());
+    }
+
+    @Test
+    void unknownCategoryReturns400() throws Exception {
+        mockMvc.perform(post("/api/products").header("Authorization", bearer(TestTokens.token("s1", "SELLER")))
+                .contentType(MediaType.APPLICATION_JSON).content(productJson("Lamp").replace("BOOKS", "CARS")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -149,9 +160,10 @@ class ProductApiIntegrationTest {
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(put("/api/products/" + id).header("Authorization", bearer(TestTokens.token(owner, "SELLER")))
-                .contentType(MediaType.APPLICATION_JSON).content(productJson("Renamed")))
+                .contentType(MediaType.APPLICATION_JSON).content(productJson("Renamed").replace("BOOKS", "SPORTS")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Renamed"));
+                .andExpect(jsonPath("$.name").value("Renamed"))
+                .andExpect(jsonPath("$.category").value("SPORTS"));
     }
 
     @Test
@@ -268,7 +280,8 @@ class ProductApiIntegrationTest {
     }
 
     private static String productJson(String name) {
-        return "{\"name\":\"" + name + "\",\"description\":\"A product\",\"price\":10.5,\"quantity\":2}";
+        return "{\"name\":\"" + name + "\",\"description\":\"A product\",\"price\":10.5,\"quantity\":2,"
+                + "\"category\":\"BOOKS\"}";
     }
 
     private static String bearer(String token) {

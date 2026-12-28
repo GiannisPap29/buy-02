@@ -46,7 +46,15 @@ Emails are stored lower-case, so uniqueness ignores case.
 
 ### Errors
 
-Every error is JSON: `{ status, message, errors?, timestamp }` (`errors` lists invalid fields on validation failures).
+Every error, from every service, the gateway and nginx, is JSON ([ADR-023](DECISIONS.md#adr-023--error-format)):
+
+```json
+{ "code": "BAD_REQUEST", "message": "Validation failed", "details": { "name": "must not be blank" } }
+```
+
+- `code`: the name of the HTTP status. `details`: one message per invalid field, `{}` otherwise.
+- nginx answers 429 (rate limit), 413 (body over 3 MB) and 503 (gateway down); the gateway answers 404 (unknown path)
+  and 503 (a service is down).
 
 | Code | When |
 |---|---|
@@ -68,7 +76,7 @@ exception handler, actuator, Eureka. Kafka at `KAFKA_BOOTSTRAP_SERVERS` (default
 (topic `product-created`, `{ productId, userId }`) and consumes `IMAGE_UPLOADED` / `IMAGE_DELETED` from
 media-service to keep `imageUrls` in sync (ADR-006).
 
-A product in every response: `{ id, name, description, price, quantity, userId, imageUrls }`. `imageUrls` lists
+A product in every response: `{ id, name, description, price, quantity, category, userId, imageUrls }`. `imageUrls` lists
 the product's image URLs (`/api/media/images/{id}`) in upload order, the first being the cover. It is filled a
 moment after an upload; clients don't send it (it's ignored in requests).
 
@@ -80,7 +88,7 @@ moment after an upload; clients don't send it (it's ignored in requests).
 | `PUT /api/products/{id}` | SELLER, owner | `200` |
 | `DELETE /api/products/{id}` | SELLER, owner | `204`; publishes `PRODUCT_DELETED { productId }` to Kafka |
 
-- Body: `{ name, description, price, quantity }`. Validation in [DATA-MODEL.md](DATA-MODEL.md#product--product-service).
+- Body: `{ name, description, price, quantity, category }`; an unknown category is a `400`. Validation in [DATA-MODEL.md](DATA-MODEL.md#product--product-service).
 - A CLIENT writing → `403`. A seller touching **another seller's** product → `404` (the brief: "404 when not
   owned"; other sellers' products aren't revealed).
 - Kafka down → the delete still succeeds; the publish failure is logged ([ADR-006](DECISIONS.md#adr-006--asynchronous-events-kafka)).
